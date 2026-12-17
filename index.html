@@ -896,6 +896,17 @@
       align-items: center;
     }
 
+    /* Meeting type inline creator row */
+    .meeting-type-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     /* Task Cards inside House Drawer */
     .task-card {
       background: var(--bg-card);
@@ -1046,7 +1057,7 @@
   </div>
 
   <!-- =======================================================================
-       CLEAN STICKY DASHBOARD HEADER (No repeated greeting here)
+       CLEAN STICKY DASHBOARD HEADER
        ======================================================================= -->
   <header class="app-header">
     <div class="container">
@@ -1110,9 +1121,7 @@
         <span id="priorityCollapseLabel" style="font-size:12px;font-weight:700;color:var(--text-muted);">Hide ▲</span>
       </div>
 
-      <div id="priorityStripBody" class="strip-body">
-        <!-- Populated dynamically with the 3 highest-priority items across all 12 houses -->
-      </div>
+      <div id="priorityStripBody" class="strip-body"></div>
     </section>
 
     <!-- Region Filter Bar -->
@@ -1127,7 +1136,7 @@
       </span>
     </div>
 
-    <!-- 6. LEHIGH REGION (7 HOUSES) -->
+    <!-- LEHIGH REGION (7 HOUSES) -->
     <section id="lehighSection" class="region-section">
       <div class="region-header">
         <h2 class="region-title">Lehigh Region <span style="font-size:14px;color:var(--accent-plum);font-family:var(--font-sans);">(7 Houses)</span></h2>
@@ -1136,7 +1145,7 @@
       <div id="lehighBubblesGrid" class="bubbles-grid"></div>
     </section>
 
-    <!-- 6. KUTZTOWN REGION (5 HOUSES) -->
+    <!-- KUTZTOWN REGION (5 HOUSES) -->
     <section id="kutztownSection" class="region-section">
       <div class="region-header">
         <h2 class="region-title">Kutztown Region <span style="font-size:14px;color:var(--accent-sage);font-family:var(--font-sans);">(5 Houses)</span></h2>
@@ -1151,7 +1160,7 @@
     Saved automatically on your device (localStorage). Tap <strong>🔔 Remind</strong> on any task to add lock-screen alerts to iPhone Calendar.
   </footer>
 
-  <!-- 5. THUMB-FRIENDLY FLOATING QUICK-ADD (+) BUTTON -->
+  <!-- FLOATING QUICK-ADD (+) BUTTON -->
   <button
     id="fabQuickAddBtn"
     type="button"
@@ -1226,6 +1235,17 @@
                 <option value="Annually">Annually</option>
               </select>
             </div>
+
+            <!-- Meeting Type Picker (shown only when Category == Meetings) -->
+            <div id="dMeetingTypeWrap" style="display:none;grid-column:1 / -1;" class="meeting-type-box">
+              <label class="field-label" for="dMeetingType" style="margin:0;">Meeting Type</label>
+              <select id="dMeetingType" class="select"></select>
+              <div id="dNewMeetingTypeRow" style="display:none;gap:6px;align-items:center;">
+                <input id="dNewMeetingTypeInput" type="text" class="input" style="min-height:38px;padding:6px 10px;font-size:13px;" placeholder="Type new meeting type (e.g. Supervision)" />
+                <button id="dSaveMeetingTypeBtn" type="button" class="btn btn-sage" style="min-height:38px;padding:6px 12px;font-size:12.5px;">Save Type</button>
+              </div>
+            </div>
+
             <div>
               <label class="field-label" for="dDate">Due / Event Date</label>
               <input id="dDate" class="input" type="date" />
@@ -1273,20 +1293,20 @@
       <div class="modal-header">
         <div>
           <h3 class="modal-title">Quick Add (10 Seconds)</h3>
-          <p style="margin:2px 0 0;font-size:12px;color:var(--text-muted);">Log an appointment, inspection, or paperwork deadline fast.</p>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--text-muted);">Log an appointment, meeting, inspection, or paperwork fast.</p>
         </div>
         <button id="closeFabModalBtn" type="button" class="btn btn-soft-plum">Close</button>
       </div>
 
       <form id="fabQuickForm" class="modal-body">
         <div>
-          <label class="field-label" for="fabHouseSelect">1. Pick House *</label>
+          <label class="field-label" for="fabHouseSelect">1. House / Scope</label>
           <select id="fabHouseSelect" class="select"></select>
         </div>
 
         <div>
           <label class="field-label" for="fabTitleInput">2. What Needs Done? *</label>
-          <input id="fabTitleInput" class="input" type="text" required placeholder="e.g., Call SC re: EIM or Complete Quarterly Set-Works" />
+          <input id="fabTitleInput" class="input" type="text" required placeholder="e.g., 1:1 with Supervisor or Call SC re: EIM" />
         </div>
 
         <div class="form-grid two-col">
@@ -1310,6 +1330,17 @@
               <option value="Annually">Annually</option>
             </select>
           </div>
+
+          <!-- Meeting Type Picker (shown only when Category == Meetings) -->
+          <div id="fabMeetingTypeWrap" style="display:none;grid-column:1 / -1;" class="meeting-type-box">
+            <label class="field-label" for="fabMeetingTypeSelect" style="margin:0;">Meeting Type</label>
+            <select id="fabMeetingTypeSelect" class="select"></select>
+            <div id="fabNewMeetingTypeRow" style="display:none;gap:6px;align-items:center;">
+              <input id="fabNewMeetingTypeInput" type="text" class="input" style="min-height:38px;padding:6px 10px;font-size:13px;" placeholder="Type new meeting type (e.g. Supervision)" />
+              <button id="fabSaveMeetingTypeBtn" type="button" class="btn btn-sage" style="min-height:38px;padding:6px 12px;font-size:12.5px;">Save Type</button>
+            </div>
+          </div>
+
           <div>
             <label class="field-label" for="fabDateInput">Due / Event Date</label>
             <input id="fabDateInput" class="input" type="date" />
@@ -1321,7 +1352,7 @@
         </div>
 
         <button type="submit" class="btn btn-plum" style="width:100%;margin-top:4px;">
-          Save to House Bubble
+          Save Item
         </button>
       </form>
     </div>
@@ -1459,6 +1490,10 @@
 
     (function () {
       var STORAGE_KEY = 'ps_house_bubbles_v3';
+      var CUSTOM_TYPE_SENTINEL = '__ADD_CUSTOM__';
+      var GENERAL_HOUSE_ID = '__GENERAL__';
+
+      var DEFAULT_MEETING_TYPES = ['Personal', '1:1', 'Training', 'General'];
 
       var SEASONAL_THEMES = {
         lilac_sage: {
@@ -1657,16 +1692,12 @@
         return base.getFullYear() + '-' + pad(base.getMonth() + 1) + '-' + pad(base.getDate());
       }
 
-      /* Normalize house so consumerList array is always in sync with initials & consumers count */
       function normalizeHouse(h) {
         var list = [];
         if (Array.isArray(h.consumerList)) {
           list = h.consumerList.map(function (c) { return String(c || '').trim(); }).filter(Boolean);
         } else if (h.initials) {
-          list = String(h.initials)
-            .split(',')
-            .map(function (s) { return s.trim(); })
-            .filter(Boolean);
+          list = String(h.initials).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
         }
         return Object.assign({}, h, {
           consumerList: list,
@@ -1742,6 +1773,7 @@
             houseId: 'kutztown-2',
             title: 'Consumer Annual ISP Team Meeting',
             category: 'Meetings',
+            meetingType: 'General',
             date: isoDateOffset(2),
             startTime: '11:00',
             recurrence: 'Annually',
@@ -1768,7 +1800,8 @@
         return {
           paletteKey: 'lilac_sage',
           customSwatches: ['#f3e8ff', '#d1fae5', '#fce7f3', '#fef3c7'],
-          activeSwatch: '#f3e8ff'
+          activeSwatch: '#f3e8ff',
+          meetingTypes: DEFAULT_MEETING_TYPES.slice()
         };
       }
 
@@ -1793,10 +1826,14 @@
           var houses = Array.isArray(parsed.houses) && parsed.houses.length === 12
             ? parsed.houses.map(normalizeHouse)
             : getDefaultHouses();
+          var mergedSettings = Object.assign({}, getDefaultSettings(), parsed.settings || {});
+          if (!Array.isArray(mergedSettings.meetingTypes) || mergedSettings.meetingTypes.length === 0) {
+            mergedSettings.meetingTypes = DEFAULT_MEETING_TYPES.slice();
+          }
           return {
             houses: houses,
             items: Array.isArray(parsed.items) ? parsed.items : getDefaultItems(),
-            settings: Object.assign({}, getDefaultSettings(), parsed.settings || {})
+            settings: mergedSettings
           };
         } catch (e) {
           return { houses: getDefaultHouses(), items: getDefaultItems(), settings: getDefaultSettings() };
@@ -1831,6 +1868,39 @@
         });
         document.getElementById('headerPaletteLabel').textContent = theme.label;
         document.getElementById('headerSwatchDot').style.background = state.settings.activeSwatch;
+      }
+
+      /* Populate both Meeting Type dropdowns (Drawer + Quick Add FAB) */
+      function populateMeetingTypeSelect(selectEl, selectedVal) {
+        if (!selectEl) return;
+        var types = state.settings.meetingTypes || DEFAULT_MEETING_TYPES;
+        var html = types.map(function (t) {
+          return '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>';
+        }).join('');
+        html += '<option value="' + CUSTOM_TYPE_SENTINEL + '">+ Add custom type...</option>';
+        selectEl.innerHTML = html;
+        if (selectedVal && types.indexOf(selectedVal) !== -1) {
+          selectEl.value = selectedVal;
+        }
+      }
+
+      function addCustomMeetingType(rawName, selectEl, rowEl, inputEl) {
+        var name = String(rawName || '').trim();
+        if (!name) return;
+        var exists = state.settings.meetingTypes.find(function (t) {
+          return t.toLowerCase() === name.toLowerCase();
+        });
+        if (!exists) {
+          state.settings.meetingTypes.push(name);
+          saveState();
+        }
+        var chosen = exists || name;
+        populateMeetingTypeSelect(document.getElementById('dMeetingType'), chosen);
+        populateMeetingTypeSelect(document.getElementById('fabMeetingTypeSelect'), chosen);
+        if (selectEl) selectEl.value = chosen;
+        if (inputEl) inputEl.value = '';
+        if (rowEl) rowEl.style.display = 'none';
+        showToast('Saved "' + chosen + '" to your Meeting Type dropdown!');
       }
 
       function getDueClassification(item) {
@@ -1876,7 +1946,7 @@
 
       function buildIcsEventBlock(item) {
         var house = state.houses.find(function (h) { return h.id === item.houseId; });
-        var houseLabel = house ? house.name + ' (' + house.region + ')' : 'Program Specialist';
+        var houseLabel = house ? house.name + ' (' + house.region + ')' : (item.meetingType ? item.meetingType + ' Meeting' : 'General');
         var parts = (item.date || isoDateOffset(0)).split('-').map(Number);
         var tParts = (item.startTime || '09:00').split(':').map(Number);
 
@@ -1896,8 +1966,14 @@
         }
 
         var uid = item.id + '@program-specialist-bubbles';
-        var summary = escIcs('[' + (house ? house.name : 'House') + '] ' + item.title);
-        var desc = escIcs((item.notes ? item.notes + ' | ' : '') + 'Category: ' + item.category + ' | Region: ' + houseLabel);
+        var tagPrefix = house ? house.name : (item.meetingType || 'General');
+        var summary = escIcs('[' + tagPrefix + '] ' + item.title);
+        var desc = escIcs(
+          (item.notes ? item.notes + ' | ' : '') +
+          'Category: ' + item.category +
+          (item.meetingType ? ' (' + item.meetingType + ')' : '') +
+          ' | Scope: ' + houseLabel
+        );
 
         return [
           'BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + toIcsUtc(new Date()),
@@ -1967,6 +2043,7 @@
               houseId: item.houseId,
               title: item.title,
               category: item.category,
+              meetingType: item.meetingType || '',
               date: nextDate,
               startTime: item.startTime || '',
               recurrence: item.recurrence,
@@ -2029,25 +2106,30 @@
           var it = entry.item;
           var urg = entry.urg;
           var house = state.houses.find(function (h) { return h.id === it.houseId; });
-          var houseName = house ? house.name + ' (' + house.region + ')' : 'General';
+          var scopeLabel = house
+            ? house.name + ' (' + house.region + ')'
+            : (it.meetingType ? it.meetingType + ' Meeting' : 'General');
+
           return (
             '<div class="priority-card">' +
               '<div>' +
                 '<div class="priority-top">' +
                   '<span class="urgency-pill ' + urg.cls + '">' + escapeHtml(urg.label) + '</span>' +
-                  '<span class="house-tag">' + escapeHtml(houseName) + '</span>' +
+                  '<span class="house-tag">' + escapeHtml(scopeLabel) + '</span>' +
                 '</div>' +
-                '<h3 class="priority-item-title" data-jump-house="' + escapeHtml(it.houseId) + '" style="margin-top:7px;">' +
+                '<h3 class="priority-item-title" ' + (house ? 'data-jump-house="' + escapeHtml(it.houseId) + '"' : '') + ' style="margin-top:7px;">' +
                   escapeHtml(it.title) +
                 '</h3>' +
                 '<div class="priority-meta" style="margin-top:3px;">' +
-                  escapeHtml(formatFriendlyDateTime(it)) + (it.recurrence && it.recurrence !== 'None' ? ' • Repeats ' + escapeHtml(it.recurrence) : '') +
+                  escapeHtml(formatFriendlyDateTime(it)) +
+                  (it.category === 'Meetings' && it.meetingType && house ? ' • ' + escapeHtml(it.meetingType) : '') +
+                  (it.recurrence && it.recurrence !== 'None' ? ' • Repeats ' + escapeHtml(it.recurrence) : '') +
                 '</div>' +
               '</div>' +
               '<div class="priority-actions">' +
                 '<button type="button" class="btn-mini" data-complete-id="' + escapeHtml(it.id) + '" style="background:var(--bg-sage);color:var(--accent-sage);">✓ Done &amp; Color</button>' +
                 '<button type="button" class="btn-mini" data-ics-id="' + escapeHtml(it.id) + '">🔔 Alert</button>' +
-                '<button type="button" class="btn-mini" data-jump-house="' + escapeHtml(it.houseId) + '">Open House</button>' +
+                (house ? '<button type="button" class="btn-mini" data-jump-house="' + escapeHtml(it.houseId) + '">Open House</button>' : '') +
               '</div>' +
             '</div>'
           );
@@ -2191,6 +2273,7 @@
                   '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
                     (!it.completed ? '<span class="urgency-pill ' + urg.cls + '">' + escapeHtml(urg.label) + '</span>' : '<span class="urgency-pill urgency-calm">Colored In ✓</span>') +
                     '<span class="house-tag">' + escapeHtml(it.category) + '</span>' +
+                    (it.category === 'Meetings' && it.meetingType ? '<span class="house-tag" style="background:var(--accent-plum-soft);color:var(--accent-plum-dark);">' + escapeHtml(it.meetingType) + '</span>' : '') +
                     (it.recurrence && it.recurrence !== 'None' ? '<span class="house-tag" style="background:var(--bg-sage);color:var(--accent-sage);">↻ ' + escapeHtml(it.recurrence) + '</span>' : '') +
                   '</div>' +
                   '<span style="font-size:12px;font-weight:600;color:var(--text-muted);">' + escapeHtml(formatFriendlyDateTime(it)) + '</span>' +
@@ -2306,6 +2389,9 @@
       function matchHouseId(raw) {
         var q = String(raw || '').trim().toLowerCase();
         if (!q) return state.houses[0].id;
+        if (q.indexOf('general') !== -1 || q.indexOf('personal') !== -1 || q.indexOf('1:1') !== -1) {
+          return GENERAL_HOUSE_ID;
+        }
         var exact = state.houses.find(function (h) { return h.name.toLowerCase() === q || h.id.toLowerCase() === q; });
         if (exact) return exact.id;
         var partial = state.houses.find(function (h) { return q.indexOf(h.name.toLowerCase()) !== -1 || h.name.toLowerCase().indexOf(q) !== -1; });
@@ -2340,6 +2426,7 @@
                 houseId: matchHouseId(r.house || r.houseId || r.location),
                 title: title,
                 category: normalizeCategory(r.category),
+                meetingType: String(r.meetingType || r.type || ''),
                 date: String(r.date || r.due_date || isoDateOffset(0)).slice(0, 10),
                 startTime: String(r.start_time || r.time || '').slice(0, 5),
                 recurrence: ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'].indexOf(r.recurrence) !== -1 ? r.recurrence : 'None',
@@ -2362,6 +2449,7 @@
                 houseId: matchHouseId(parts[0]),
                 title: parts[1] || parts[0],
                 category: normalizeCategory(parts[2] || parts[1]),
+                meetingType: '',
                 date: (parts[3] || isoDateOffset(0)).slice(0, 10),
                 startTime: (parts[4] || '').slice(0, 5),
                 recurrence: ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'].indexOf(parts[5]) !== -1 ? parts[5] : 'None',
@@ -2377,6 +2465,7 @@
                   houseId: matchHouseId(bullet),
                   title: bullet,
                   category: normalizeCategory(bullet),
+                  meetingType: '',
                   date: isoDateOffset(0),
                   startTime: '',
                   recurrence: 'None',
@@ -2399,7 +2488,7 @@
         document.getElementById('chatGptPasteInput').value = '';
         document.getElementById('chatGptModal').classList.remove('is-open');
         renderAll();
-        showToast('Loaded ' + added.length + ' ' + (added.length === 1 ? 'item' : 'items') + ' into your house bubbles!');
+        showToast('Loaded ' + added.length + ' ' + (added.length === 1 ? 'item' : 'items') + '!');
       }
 
       function renderAll() {
@@ -2537,11 +2626,40 @@
           }
         });
 
+        // Drawer Category -> Toggle Meeting Type picker
+        document.getElementById('dCategory').addEventListener('change', function (e) {
+          var isMeeting = e.target.value === 'Meetings';
+          document.getElementById('dMeetingTypeWrap').style.display = isMeeting ? 'flex' : 'none';
+          if (isMeeting) populateMeetingTypeSelect(document.getElementById('dMeetingType'));
+        });
+
+        document.getElementById('dMeetingType').addEventListener('change', function (e) {
+          var row = document.getElementById('dNewMeetingTypeRow');
+          if (e.target.value === CUSTOM_TYPE_SENTINEL) {
+            row.style.display = 'flex';
+            document.getElementById('dNewMeetingTypeInput').focus();
+          } else {
+            row.style.display = 'none';
+          }
+        });
+
+        document.getElementById('dSaveMeetingTypeBtn').addEventListener('click', function () {
+          addCustomMeetingType(
+            document.getElementById('dNewMeetingTypeInput').value,
+            document.getElementById('dMeetingType'),
+            document.getElementById('dNewMeetingTypeRow'),
+            document.getElementById('dNewMeetingTypeInput')
+          );
+        });
+
         document.getElementById('drawerQuickAddToggleBtn').addEventListener('click', function () {
           document.getElementById('drawerTemplatesBox').style.display = 'none';
           var form = document.getElementById('drawerAddForm');
           form.style.display = form.style.display === 'none' ? 'block' : 'none';
           document.getElementById('dDate').value = isoDateOffset(0);
+          populateMeetingTypeSelect(document.getElementById('dMeetingType'));
+          document.getElementById('dMeetingTypeWrap').style.display =
+            document.getElementById('dCategory').value === 'Meetings' ? 'flex' : 'none';
         });
         document.getElementById('drawerCancelAddBtn').addEventListener('click', function () {
           document.getElementById('drawerAddForm').style.display = 'none';
@@ -2551,11 +2669,16 @@
           e.preventDefault();
           var title = document.getElementById('dTitle').value.trim();
           if (!title || !state.activeHouseId) return;
+          var cat = document.getElementById('dCategory').value;
+          var rawMType = document.getElementById('dMeetingType').value;
+          var mType = (cat === 'Meetings' && rawMType !== CUSTOM_TYPE_SENTINEL) ? rawMType : '';
+
           state.items.unshift({
             id: 'item-' + Date.now(),
             houseId: state.activeHouseId,
             title: title,
-            category: document.getElementById('dCategory').value,
+            category: cat,
+            meetingType: mType,
             recurrence: document.getElementById('dRecurrence').value,
             date: document.getElementById('dDate').value || isoDateOffset(0),
             startTime: document.getElementById('dTime').value || '',
@@ -2565,6 +2688,8 @@
           });
           e.target.reset();
           e.target.style.display = 'none';
+          document.getElementById('dMeetingTypeWrap').style.display = 'none';
+          document.getElementById('dNewMeetingTypeRow').style.display = 'none';
           saveState();
           renderAll();
         });
@@ -2588,6 +2713,7 @@
             houseId: state.activeHouseId,
             title: tpl.title,
             category: tpl.category,
+            meetingType: tpl.category === 'Meetings' ? 'General' : '',
             date: isoDateOffset(0),
             startTime: '',
             recurrence: tpl.recurrence,
@@ -2639,13 +2765,45 @@
         // Floating Quick-Add (+) FAB Modal
         document.getElementById('fabQuickAddBtn').addEventListener('click', function () {
           var sel = document.getElementById('fabHouseSelect');
-          sel.innerHTML = state.houses.map(function (h) {
-            return '<option value="' + escapeHtml(h.id) + '">' + escapeHtml(h.name + ' (' + h.region + ')') + '</option>';
-          }).join('');
+          sel.innerHTML =
+            '<option value="' + GENERAL_HOUSE_ID + '">No Specific House (General / Personal)</option>' +
+            state.houses.map(function (h) {
+              return '<option value="' + escapeHtml(h.id) + '">' + escapeHtml(h.name + ' (' + h.region + ')') + '</option>';
+            }).join('');
           document.getElementById('fabDateInput').value = isoDateOffset(0);
+          populateMeetingTypeSelect(document.getElementById('fabMeetingTypeSelect'));
+          document.getElementById('fabMeetingTypeWrap').style.display =
+            document.getElementById('fabCategorySelect').value === 'Meetings' ? 'flex' : 'none';
+          document.getElementById('fabNewMeetingTypeRow').style.display = 'none';
           document.getElementById('fabModal').classList.add('is-open');
           document.getElementById('fabTitleInput').focus();
         });
+
+        document.getElementById('fabCategorySelect').addEventListener('change', function (e) {
+          var isMeeting = e.target.value === 'Meetings';
+          document.getElementById('fabMeetingTypeWrap').style.display = isMeeting ? 'flex' : 'none';
+          if (isMeeting) populateMeetingTypeSelect(document.getElementById('fabMeetingTypeSelect'));
+        });
+
+        document.getElementById('fabMeetingTypeSelect').addEventListener('change', function (e) {
+          var row = document.getElementById('fabNewMeetingTypeRow');
+          if (e.target.value === CUSTOM_TYPE_SENTINEL) {
+            row.style.display = 'flex';
+            document.getElementById('fabNewMeetingTypeInput').focus();
+          } else {
+            row.style.display = 'none';
+          }
+        });
+
+        document.getElementById('fabSaveMeetingTypeBtn').addEventListener('click', function () {
+          addCustomMeetingType(
+            document.getElementById('fabNewMeetingTypeInput').value,
+            document.getElementById('fabMeetingTypeSelect'),
+            document.getElementById('fabNewMeetingTypeRow'),
+            document.getElementById('fabNewMeetingTypeInput')
+          );
+        });
+
         document.getElementById('closeFabModalBtn').addEventListener('click', function () {
           document.getElementById('fabModal').classList.remove('is-open');
         });
@@ -2658,11 +2816,16 @@
           if (!title) return;
           var houseId = document.getElementById('fabHouseSelect').value;
           var house = state.houses.find(function (h) { return h.id === houseId; });
+          var cat = document.getElementById('fabCategorySelect').value;
+          var rawMType = document.getElementById('fabMeetingTypeSelect').value;
+          var mType = (cat === 'Meetings' && rawMType !== CUSTOM_TYPE_SENTINEL) ? rawMType : '';
+
           state.items.unshift({
             id: 'fab-' + Date.now(),
             houseId: houseId,
             title: title,
-            category: document.getElementById('fabCategorySelect').value,
+            category: cat,
+            meetingType: mType,
             recurrence: document.getElementById('fabRecurrenceSelect').value,
             date: document.getElementById('fabDateInput').value || isoDateOffset(0),
             startTime: document.getElementById('fabTimeInput').value || '',
@@ -2671,10 +2834,12 @@
             fillColor: state.settings.activeSwatch
           });
           e.target.reset();
+          document.getElementById('fabMeetingTypeWrap').style.display = 'none';
+          document.getElementById('fabNewMeetingTypeRow').style.display = 'none';
           document.getElementById('fabModal').classList.remove('is-open');
           saveState();
           renderAll();
-          showToast('Added to ' + (house ? house.name : 'house') + '!');
+          showToast('Added to ' + (house ? house.name : (mType ? mType + ' Meetings' : 'Today’s Focus')) + '!');
         });
 
         // Quick Paste from ChatGPT Modal
