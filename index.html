@@ -1272,12 +1272,11 @@
             </div>
             <div>
               <label class="field-label" for="dCategory">Category</label>
-              <select id="dCategory" class="select">
-                <option value="Appointments">Appointments</option>
-                <option value="Inspections">Inspections</option>
-                <option value="Meetings">Meetings</option>
-                <option value="Paperwork / Deadlines">Paperwork / Deadlines</option>
-              </select>
+              <select id="dCategory" class="select"></select>
+              <div id="dNewCategoryRow" style="display:none;gap:6px;align-items:center;margin-top:6px;">
+                <input id="dNewCategoryInput" type="text" class="input" style="min-height:38px;padding:6px 10px;font-size:13px;" placeholder="Type new category (e.g. Fire Drills)" />
+                <button id="dSaveCategoryBtn" type="button" class="btn btn-sage" style="min-height:38px;padding:6px 12px;font-size:12.5px;">Save</button>
+              </div>
             </div>
             <div>
               <label class="field-label" for="dRecurrence">Repeat Cadence</label>
@@ -1345,7 +1344,7 @@
       <div class="modal-header">
         <div>
           <h3 class="modal-title">Quick Add (10 Seconds)</h3>
-          <p style="margin:2px 0 0;font-size:12px;color:var(--text-muted);">Log an appointment, meeting, inspection, or paperwork fast.</p>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--text-muted);">Log an appointment, meeting, training, inspection, or paperwork fast.</p>
         </div>
         <button id="closeFabModalBtn" type="button" class="btn btn-soft-plum">Close</button>
       </div>
@@ -1358,18 +1357,17 @@
 
         <div>
           <label class="field-label" for="fabTitleInput">2. What Needs Done? *</label>
-          <input id="fabTitleInput" class="input" type="text" required placeholder="e.g., 1:1 with Supervisor or Call SC re: EIM" />
+          <input id="fabTitleInput" class="input" type="text" required placeholder="e.g., 1:1 with Supervisor or CPR Training" />
         </div>
 
         <div class="form-grid two-col">
           <div>
             <label class="field-label" for="fabCategorySelect">Category</label>
-            <select id="fabCategorySelect" class="select">
-              <option value="Paperwork / Deadlines">Paperwork / Deadlines</option>
-              <option value="Appointments">Appointments</option>
-              <option value="Inspections">Inspections</option>
-              <option value="Meetings">Meetings</option>
-            </select>
+            <select id="fabCategorySelect" class="select"></select>
+            <div id="fabNewCategoryRow" style="display:none;gap:6px;align-items:center;margin-top:6px;">
+              <input id="fabNewCategoryInput" type="text" class="input" style="min-height:38px;padding:6px 10px;font-size:13px;" placeholder="Type new category (e.g. Fire Drills)" />
+              <button id="fabSaveCategoryBtn" type="button" class="btn btn-sage" style="min-height:38px;padding:6px 12px;font-size:12.5px;">Save</button>
+            </div>
           </div>
           <div>
             <label class="field-label" for="fabRecurrenceSelect">Repeat Cadence</label>
@@ -1415,7 +1413,7 @@
       <div class="modal-header">
         <div>
           <h3 class="modal-title">Edit Item</h3>
-          <p style="margin:2px 0 0;font-size:12px;color:var(--text-muted);">Change time, date, house, meeting type, or notes anytime.</p>
+          <p style="margin:2px 0 0;font-size:12px;color:var(--text-muted);">Change time, date, house, category, meeting type, or notes anytime.</p>
         </div>
         <button id="closeEditItemModalBtn" type="button" class="btn btn-soft-plum">Cancel</button>
       </div>
@@ -1436,12 +1434,11 @@
         <div class="form-grid two-col">
           <div>
             <label class="field-label" for="editCategorySelect">Category</label>
-            <select id="editCategorySelect" class="select">
-              <option value="Paperwork / Deadlines">Paperwork / Deadlines</option>
-              <option value="Appointments">Appointments</option>
-              <option value="Inspections">Inspections</option>
-              <option value="Meetings">Meetings</option>
-            </select>
+            <select id="editCategorySelect" class="select"></select>
+            <div id="editNewCategoryRow" style="display:none;gap:6px;align-items:center;margin-top:6px;">
+              <input id="editNewCategoryInput" type="text" class="input" style="min-height:38px;padding:6px 10px;font-size:13px;" placeholder="Type new category (e.g. Fire Drills)" />
+              <button id="editSaveCategoryBtn" type="button" class="btn btn-sage" style="min-height:38px;padding:6px 12px;font-size:12.5px;">Save</button>
+            </div>
           </div>
           <div>
             <label class="field-label" for="editRecurrenceSelect">Repeat Cadence</label>
@@ -1610,9 +1607,11 @@
     (function () {
       var STORAGE_KEY = 'ps_house_bubbles_v3';
       var CUSTOM_TYPE_SENTINEL = '__ADD_CUSTOM__';
+      var CUSTOM_CAT_SENTINEL = '__ADD_CUSTOM_CAT__';
       var GENERAL_HOUSE_ID = '__GENERAL__';
       var SWIPE_REVEAL_PX = 92;
 
+      var DEFAULT_CATEGORIES = ['Appointments', 'Inspections', 'Meetings', 'Paperwork / Deadlines', 'Trainings'];
       var DEFAULT_MEETING_TYPES = ['Personal', '1:1', 'Training', 'General'];
 
       var SEASONAL_THEMES = {
@@ -1761,6 +1760,7 @@
           paletteKey: 'lilac_sage',
           customSwatches: ['#f3e8ff', '#d1fae5', '#fce7f3', '#fef3c7'],
           activeSwatch: '#f3e8ff',
+          categories: DEFAULT_CATEGORIES.slice(),
           meetingTypes: DEFAULT_MEETING_TYPES.slice()
         };
       }
@@ -1787,6 +1787,11 @@
           var mergedSettings = Object.assign({}, getDefaultSettings(), parsed.settings || {});
           if (!Array.isArray(mergedSettings.meetingTypes) || mergedSettings.meetingTypes.length === 0) {
             mergedSettings.meetingTypes = DEFAULT_MEETING_TYPES.slice();
+          }
+          if (!Array.isArray(mergedSettings.categories) || mergedSettings.categories.length === 0) {
+            mergedSettings.categories = DEFAULT_CATEGORIES.slice();
+          } else if (!mergedSettings.categories.some(function (c) { return c.toLowerCase() === 'trainings'; })) {
+            mergedSettings.categories.push('Trainings');
           }
           return {
             houses: houses,
@@ -1913,7 +1918,6 @@
         container.addEventListener('touchend', onEnd);
         container.addEventListener('touchcancel', onEnd);
 
-        // Mouse drag support for desktop testing
         container.addEventListener('mousedown', function (e) {
           if (e.button !== 0) return;
           onStart(e.clientX, e.clientY, e.target);
@@ -1923,6 +1927,38 @@
           onMove(e.clientX, e.clientY, e);
         });
         window.addEventListener('mouseup', onEnd);
+      }
+
+      /* =======================================================================
+         CATEGORY DROPDOWNS & CUSTOM CATEGORY SUPPORT
+         ======================================================================= */
+      function populateCategorySelect(selectEl, selectedVal) {
+        if (!selectEl) return;
+        var cats = state.settings.categories || DEFAULT_CATEGORIES;
+        var html = cats.map(function (c) {
+          return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>';
+        }).join('');
+        html += '<option value="' + CUSTOM_CAT_SENTINEL + '">+ Add custom category...</option>';
+        selectEl.innerHTML = html;
+        if (selectedVal && cats.indexOf(selectedVal) !== -1) selectEl.value = selectedVal;
+        else if (cats.length > 0) selectEl.value = cats[0];
+      }
+
+      function addCustomCategory(rawName, selectEl, rowEl, inputEl, meetingWrapEl) {
+        var name = String(rawName || '').trim();
+        if (!name) return;
+        var exists = state.settings.categories.find(function (c) { return c.toLowerCase() === name.toLowerCase(); });
+        if (!exists) { state.settings.categories.push(name); saveState(); }
+        var chosen = exists || name;
+        populateCategorySelect(document.getElementById('dCategory'), chosen);
+        populateCategorySelect(document.getElementById('fabCategorySelect'), chosen);
+        populateCategorySelect(document.getElementById('editCategorySelect'), chosen);
+        if (selectEl) selectEl.value = chosen;
+        if (inputEl) inputEl.value = '';
+        if (rowEl) rowEl.style.display = 'none';
+        if (meetingWrapEl) meetingWrapEl.style.display = chosen === 'Meetings' ? 'flex' : 'none';
+        if (state.activeHouseId) renderHouseDrawer();
+        showToast('Saved "' + chosen + '" to your Category dropdown!');
       }
 
       function populateMeetingTypeSelect(selectEl, selectedVal) {
@@ -1967,7 +2003,9 @@
         document.getElementById('editItemId').value = item.id;
         document.getElementById('editTitleInput').value = item.title || '';
         houseSel.value = item.houseId || GENERAL_HOUSE_ID;
-        document.getElementById('editCategorySelect').value = item.category || 'Paperwork / Deadlines';
+        populateCategorySelect(document.getElementById('editCategorySelect'), item.category || 'Paperwork / Deadlines');
+        document.getElementById('editNewCategoryRow').style.display = 'none';
+        document.getElementById('editNewCategoryInput').value = '';
         document.getElementById('editRecurrenceSelect').value = item.recurrence || 'None';
         document.getElementById('editDateInput').value = item.date || '';
         document.getElementById('editTimeInput').value = item.startTime || '';
@@ -2224,7 +2262,7 @@
         document.getElementById('drawerHouseNameInput').value = house.name;
         renderDrawerConsumers(house);
 
-        var cats = ['All', 'Appointments', 'Inspections', 'Meetings', 'Paperwork / Deadlines'];
+        var cats = ['All'].concat(state.settings.categories || DEFAULT_CATEGORIES);
         var allHouseItems = state.items.filter(function (i) { return i.houseId === house.id; });
         document.getElementById('drawerCategoryPills').innerHTML = cats.map(function (c) {
           var count = c === 'All' ? allHouseItems.length : allHouseItems.filter(function (i) { return i.category === c; }).length;
@@ -2347,6 +2385,7 @@
 
       function normalizeCategory(raw) {
         var s = String(raw || '').toLowerCase();
+        if (s.indexOf('train') !== -1 || s.indexOf('cpr') !== -1 || s.indexOf('cert') !== -1) return 'Trainings';
         if (s.indexOf('inspect') !== -1 || s.indexOf('drill') !== -1 || s.indexOf('oversight') !== -1) return 'Inspections';
         if (s.indexOf('meet') !== -1 || s.indexOf('isp') !== -1) return 'Meetings';
         if (s.indexOf('appt') !== -1 || s.indexOf('appoint') !== -1 || s.indexOf('med') !== -1 || s.indexOf('dental') !== -1) return 'Appointments';
@@ -2469,9 +2508,27 @@
         document.getElementById('closeEditItemModalBtn').addEventListener('click', closeEditItemModal);
         document.getElementById('editItemModal').addEventListener('click', function (e) { if (e.target.id === 'editItemModal') closeEditItemModal(); });
         document.getElementById('editCategorySelect').addEventListener('change', function (e) {
-          var isMeeting = e.target.value === 'Meetings';
+          var val = e.target.value;
+          var catRow = document.getElementById('editNewCategoryRow');
+          if (val === CUSTOM_CAT_SENTINEL) {
+            catRow.style.display = 'flex';
+            document.getElementById('editNewCategoryInput').focus();
+            document.getElementById('editMeetingTypeWrap').style.display = 'none';
+            return;
+          }
+          catRow.style.display = 'none';
+          var isMeeting = val === 'Meetings';
           document.getElementById('editMeetingTypeWrap').style.display = isMeeting ? 'flex' : 'none';
           if (isMeeting) populateMeetingTypeSelect(document.getElementById('editMeetingTypeSelect'));
+        });
+        document.getElementById('editSaveCategoryBtn').addEventListener('click', function () {
+          addCustomCategory(
+            document.getElementById('editNewCategoryInput').value,
+            document.getElementById('editCategorySelect'),
+            document.getElementById('editNewCategoryRow'),
+            document.getElementById('editNewCategoryInput'),
+            document.getElementById('editMeetingTypeWrap')
+          );
         });
         document.getElementById('editMeetingTypeSelect').addEventListener('change', function (e) {
           var row = document.getElementById('editNewMeetingTypeRow');
@@ -2489,7 +2546,8 @@
           var title = document.getElementById('editTitleInput').value.trim();
           if (!title) return;
           state.lastUndoSnapshot = JSON.stringify(state.items);
-          var cat = document.getElementById('editCategorySelect').value;
+          var rawCat = document.getElementById('editCategorySelect').value;
+          var cat = rawCat === CUSTOM_CAT_SENTINEL ? (state.settings.categories[0] || 'Paperwork / Deadlines') : rawCat;
           var rawMType = document.getElementById('editMeetingTypeSelect').value;
           var mType = (cat === 'Meetings' && rawMType !== CUSTOM_TYPE_SENTINEL) ? rawMType : '';
           state.items[idx] = Object.assign({}, state.items[idx], {
@@ -2538,9 +2596,27 @@
           if (e.key === 'Enter') { e.preventDefault(); document.getElementById('drawerAddConsumerBtn').click(); }
         });
         document.getElementById('dCategory').addEventListener('change', function (e) {
-          var isMeeting = e.target.value === 'Meetings';
+          var val = e.target.value;
+          var catRow = document.getElementById('dNewCategoryRow');
+          if (val === CUSTOM_CAT_SENTINEL) {
+            catRow.style.display = 'flex';
+            document.getElementById('dNewCategoryInput').focus();
+            document.getElementById('dMeetingTypeWrap').style.display = 'none';
+            return;
+          }
+          catRow.style.display = 'none';
+          var isMeeting = val === 'Meetings';
           document.getElementById('dMeetingTypeWrap').style.display = isMeeting ? 'flex' : 'none';
           if (isMeeting) populateMeetingTypeSelect(document.getElementById('dMeetingType'));
+        });
+        document.getElementById('dSaveCategoryBtn').addEventListener('click', function () {
+          addCustomCategory(
+            document.getElementById('dNewCategoryInput').value,
+            document.getElementById('dCategory'),
+            document.getElementById('dNewCategoryRow'),
+            document.getElementById('dNewCategoryInput'),
+            document.getElementById('dMeetingTypeWrap')
+          );
         });
         document.getElementById('dMeetingType').addEventListener('change', function (e) {
           var row = document.getElementById('dNewMeetingTypeRow');
@@ -2555,6 +2631,8 @@
           var form = document.getElementById('drawerAddForm');
           form.style.display = form.style.display === 'none' ? 'block' : 'none';
           document.getElementById('dDate').value = isoDateOffset(0);
+          populateCategorySelect(document.getElementById('dCategory'));
+          document.getElementById('dNewCategoryRow').style.display = 'none';
           populateMeetingTypeSelect(document.getElementById('dMeetingType'));
           document.getElementById('dMeetingTypeWrap').style.display = document.getElementById('dCategory').value === 'Meetings' ? 'flex' : 'none';
         });
@@ -2563,7 +2641,8 @@
           e.preventDefault();
           var title = document.getElementById('dTitle').value.trim();
           if (!title || !state.activeHouseId) return;
-          var cat = document.getElementById('dCategory').value;
+          var rawCat = document.getElementById('dCategory').value;
+          var cat = rawCat === CUSTOM_CAT_SENTINEL ? (state.settings.categories[0] || 'Appointments') : rawCat;
           var rawMType = document.getElementById('dMeetingType').value;
           var mType = (cat === 'Meetings' && rawMType !== CUSTOM_TYPE_SENTINEL) ? rawMType : '';
           state.items.unshift({
@@ -2573,6 +2652,7 @@
             completed: false, fillColor: state.settings.activeSwatch
           });
           e.target.reset(); e.target.style.display = 'none';
+          document.getElementById('dNewCategoryRow').style.display = 'none';
           document.getElementById('dMeetingTypeWrap').style.display = 'none';
           document.getElementById('dNewMeetingTypeRow').style.display = 'none';
           saveState(); renderAll();
@@ -2633,6 +2713,8 @@
           sel.innerHTML = '<option value="' + GENERAL_HOUSE_ID + '">No Specific House (General / Personal)</option>' +
             state.houses.map(function (h) { return '<option value="' + escapeHtml(h.id) + '">' + escapeHtml(h.name + ' (' + h.region + ')') + '</option>'; }).join('');
           document.getElementById('fabDateInput').value = isoDateOffset(0);
+          populateCategorySelect(document.getElementById('fabCategorySelect'), 'Paperwork / Deadlines');
+          document.getElementById('fabNewCategoryRow').style.display = 'none';
           populateMeetingTypeSelect(document.getElementById('fabMeetingTypeSelect'));
           document.getElementById('fabMeetingTypeWrap').style.display = document.getElementById('fabCategorySelect').value === 'Meetings' ? 'flex' : 'none';
           document.getElementById('fabNewMeetingTypeRow').style.display = 'none';
@@ -2640,9 +2722,27 @@
           document.getElementById('fabTitleInput').focus();
         });
         document.getElementById('fabCategorySelect').addEventListener('change', function (e) {
-          var isMeeting = e.target.value === 'Meetings';
+          var val = e.target.value;
+          var catRow = document.getElementById('fabNewCategoryRow');
+          if (val === CUSTOM_CAT_SENTINEL) {
+            catRow.style.display = 'flex';
+            document.getElementById('fabNewCategoryInput').focus();
+            document.getElementById('fabMeetingTypeWrap').style.display = 'none';
+            return;
+          }
+          catRow.style.display = 'none';
+          var isMeeting = val === 'Meetings';
           document.getElementById('fabMeetingTypeWrap').style.display = isMeeting ? 'flex' : 'none';
           if (isMeeting) populateMeetingTypeSelect(document.getElementById('fabMeetingTypeSelect'));
+        });
+        document.getElementById('fabSaveCategoryBtn').addEventListener('click', function () {
+          addCustomCategory(
+            document.getElementById('fabNewCategoryInput').value,
+            document.getElementById('fabCategorySelect'),
+            document.getElementById('fabNewCategoryRow'),
+            document.getElementById('fabNewCategoryInput'),
+            document.getElementById('fabMeetingTypeWrap')
+          );
         });
         document.getElementById('fabMeetingTypeSelect').addEventListener('change', function (e) {
           var row = document.getElementById('fabNewMeetingTypeRow');
@@ -2660,7 +2760,8 @@
           if (!title) return;
           var houseId = document.getElementById('fabHouseSelect').value;
           var house = state.houses.find(function (h) { return h.id === houseId; });
-          var cat = document.getElementById('fabCategorySelect').value;
+          var rawCat = document.getElementById('fabCategorySelect').value;
+          var cat = rawCat === CUSTOM_CAT_SENTINEL ? (state.settings.categories[0] || 'Paperwork / Deadlines') : rawCat;
           var rawMType = document.getElementById('fabMeetingTypeSelect').value;
           var mType = (cat === 'Meetings' && rawMType !== CUSTOM_TYPE_SENTINEL) ? rawMType : '';
           state.items.unshift({
@@ -2669,6 +2770,7 @@
             startTime: document.getElementById('fabTimeInput').value || '', notes: '', completed: false, fillColor: state.settings.activeSwatch
           });
           e.target.reset();
+          document.getElementById('fabNewCategoryRow').style.display = 'none';
           document.getElementById('fabMeetingTypeWrap').style.display = 'none';
           document.getElementById('fabNewMeetingTypeRow').style.display = 'none';
           document.getElementById('fabModal').classList.remove('is-open');
@@ -2681,7 +2783,7 @@
         document.getElementById('closeChatGptModalBtn').addEventListener('click', function () { document.getElementById('chatGptModal').classList.remove('is-open'); });
         document.getElementById('chatGptModal').addEventListener('click', function (e) { if (e.target.id === 'chatGptModal') document.getElementById('chatGptModal').classList.remove('is-open'); });
         document.getElementById('copyPromptBtn').addEventListener('click', function () {
-          var prompt = 'Extract all appointments, meetings, inspections, and due dates from this Outlook screenshot into CSV lines with columns: House,Title,Category,Date(YYYY-MM-DD),StartTime(HH:MM),Recurrence(None/Daily/Weekly/Monthly/Quarterly/Annually),Notes. Match house names to Lehigh 1-7 or Kutztown 1-5 when mentioned.';
+          var prompt = 'Extract all appointments, meetings, trainings, inspections, and due dates from this Outlook screenshot into CSV lines with columns: House,Title,Category,Date(YYYY-MM-DD),StartTime(HH:MM),Recurrence(None/Daily/Weekly/Monthly/Quarterly/Annually),Notes. Match house names to Lehigh 1-7 or Kutztown 1-5 when mentioned.';
           var ta = document.createElement('textarea'); ta.value = prompt; document.body.appendChild(ta); ta.select();
           try { document.execCommand('copy'); showToast('ChatGPT screenshot prompt copied!'); } catch (e) { showToast('Prompt ready—upload your screenshot into ChatGPT.'); }
           document.body.removeChild(ta);
@@ -2750,6 +2852,9 @@
         state.houses = loaded.houses;
         state.items = loaded.items;
         state.settings = loaded.settings;
+        populateCategorySelect(document.getElementById('dCategory'));
+        populateCategorySelect(document.getElementById('fabCategorySelect'), 'Paperwork / Deadlines');
+        populateCategorySelect(document.getElementById('editCategorySelect'));
         renderTemplatesGrid();
         bindAllEvents();
         renderAll();
