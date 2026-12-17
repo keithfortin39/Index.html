@@ -351,6 +351,75 @@
     }
 
     /* =========================================================================
+       SWIPE-LEFT TO EDIT CONTAINER
+       ========================================================================= */
+    .swipe-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+    }
+
+    .swipe-item.is-task {
+      border-radius: 22px;
+    }
+
+    .swipe-action-bg {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 92px;
+      display: flex;
+      align-items: stretch;
+      justify-content: flex-end;
+      background: var(--accent-plum);
+    }
+
+    .swipe-edit-trigger {
+      width: 92px;
+      border: none;
+      background: var(--accent-plum);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .swipe-edit-trigger:active {
+      background: var(--accent-plum-dark);
+    }
+
+    .swipe-content {
+      position: relative;
+      z-index: 2;
+      touch-action: pan-y;
+      transition: transform 0.22s ease;
+      will-change: transform;
+    }
+
+    .swipe-content.is-dragging {
+      transition: none;
+    }
+
+    .swipe-item.is-open .swipe-content {
+      transform: translateX(-92px);
+    }
+
+    .swipe-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+
+    /* =========================================================================
        TODAY'S FOCUS (TOP 3) PRIORITY STRIP
        ========================================================================= */
     .priority-strip {
@@ -415,7 +484,6 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
-      transition: background 0.25s ease, transform 0.15s ease;
     }
 
     .priority-top {
@@ -481,11 +549,6 @@
       font-size: 14px;
       font-weight: 700;
       color: var(--text-main);
-      cursor: pointer;
-    }
-
-    .priority-item-title:hover {
-      text-decoration: underline;
     }
 
     .priority-meta {
@@ -839,7 +902,6 @@
       border-bottom-color: var(--accent-plum);
     }
 
-    /* Inline Consumer Editor inside House Drawer */
     .consumer-editor-box {
       background: var(--bg-card);
       border: 1px solid var(--border-soft);
@@ -910,7 +972,6 @@
       gap: 8px;
     }
 
-    /* Task Cards inside House Drawer */
     .task-card {
       background: var(--bg-card);
       border: 1px solid var(--border-soft);
@@ -920,7 +981,6 @@
       flex-direction: column;
       gap: 10px;
       box-shadow: 0 2px 10px rgba(76, 29, 149, 0.04);
-      transition: background 0.3s ease;
     }
 
     .task-title {
@@ -1029,9 +1089,7 @@
 </head>
 <body>
 
-  <!-- =======================================================================
-       1. FULL-SCREEN WELCOME SPLASH SCREEN (Exclusive Greeting)
-       ======================================================================= -->
+  <!-- 1. FULL-SCREEN WELCOME SPLASH SCREEN -->
   <div id="welcomeSplashOverlay" role="dialog" aria-label="Welcome greeting" onclick="window.__dismissWelcomeSplash(event)">
     <div class="splash-orb top"></div>
     <div class="splash-orb bottom"></div>
@@ -1059,9 +1117,7 @@
     </div>
   </div>
 
-  <!-- =======================================================================
-       CLEAN STICKY DASHBOARD HEADER
-       ======================================================================= -->
+  <!-- STICKY DASHBOARD HEADER -->
   <header class="app-header">
     <div class="container">
       <div class="header-top">
@@ -1098,7 +1154,6 @@
         </button>
       </div>
 
-      <!-- Non-Blocking Encouraging Toast Banner -->
       <div id="toastBanner" role="status" aria-live="polite">
         <span id="toastText"></span>
         <div class="toast-actions">
@@ -1109,17 +1164,16 @@
     </div>
   </header>
 
-  <!-- =======================================================================
-       MAIN WORKSPACE
-       ======================================================================= -->
+  <!-- MAIN WORKSPACE -->
   <main class="container">
 
-    <!-- 2. CALM "TODAY'S FOCUS (TOP 3)" PRIORITY STRIP ABOVE THE BUBBLES -->
+    <!-- 2. TODAY'S FOCUS (TOP 3) PRIORITY STRIP -->
     <section class="priority-strip" aria-label="Today's Focus Top 3">
       <div id="priorityStripToggle" class="strip-header" role="button" tabindex="0" aria-expanded="true">
         <div class="strip-title-wrap">
           <h2 class="strip-title">Today’s Focus (Top 3)</h2>
           <span id="top3BadgeCount" class="badge-count">0 urgent / priority</span>
+          <span class="swipe-hint">← Swipe left on any card to edit</span>
         </div>
         <span id="priorityCollapseLabel" style="font-size:12px;font-weight:700;color:var(--text-muted);">Hide ▲</span>
       </div>
@@ -1135,7 +1189,7 @@
         <button type="button" data-region="Kutztown" class="btn">Kutztown (5)</button>
       </div>
       <span style="font-size:12px;font-weight:600;color:var(--text-muted);">
-        Tap any house bubble to edit consumers, schedule, or color in completed tasks
+        Tap any house bubble to view duties • Swipe left to edit
       </span>
     </div>
 
@@ -1160,7 +1214,7 @@
   </main>
 
   <footer class="app-footer">
-    Saved automatically on your device (localStorage). Tap <strong>🔔 Remind</strong> on any task to add lock-screen alerts to iPhone Calendar.
+    Saved automatically on your device (localStorage). Swipe left on any card to <strong>Edit</strong> time, date, house, or notes.
   </footer>
 
   <!-- FLOATING QUICK-ADD (+) BUTTON -->
@@ -1174,9 +1228,7 @@
     +
   </button>
 
-  <!-- =======================================================================
-       MODAL A: HOUSE DRILL-DOWN DRAWER
-       ======================================================================= -->
+  <!-- MODAL A: HOUSE DRILL-DOWN DRAWER -->
   <div id="houseDrawerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="House Details">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1186,7 +1238,7 @@
             <span id="drawerConsumerPill" class="badge-count" style="background:var(--bg-sage);color:var(--accent-sage);">2 Consumers</span>
           </div>
           <input id="drawerHouseNameInput" type="text" class="inline-name-input" aria-label="Rename house" />
-          <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">Tap house name to rename</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">Tap house name to rename • Swipe left on tasks to edit</div>
         </div>
 
         <button id="closeHouseDrawerBtn" type="button" class="btn btn-soft-plum">Done</button>
@@ -1239,7 +1291,6 @@
               </select>
             </div>
 
-            <!-- Meeting Type Picker (shown only when Category == Meetings) -->
             <div id="dMeetingTypeWrap" style="display:none;grid-column:1 / -1;" class="meeting-type-box">
               <label class="field-label" for="dMeetingType" style="margin:0;">Meeting Type</label>
               <select id="dMeetingType" class="select"></select>
@@ -1288,9 +1339,7 @@
     </div>
   </div>
 
-  <!-- =======================================================================
-       MODAL B: FLOATING 10-SECOND QUICK-ADD (+) MODAL
-       ======================================================================= -->
+  <!-- MODAL B: FLOATING 10-SECOND QUICK-ADD (+) MODAL -->
   <div id="fabModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Quick Add Item">
     <div class="modal-sheet narrow">
       <div class="modal-header">
@@ -1334,7 +1383,6 @@
             </select>
           </div>
 
-          <!-- Meeting Type Picker (shown only when Category == Meetings) -->
           <div id="fabMeetingTypeWrap" style="display:none;grid-column:1 / -1;" class="meeting-type-box">
             <label class="field-label" for="fabMeetingTypeSelect" style="margin:0;">Meeting Type</label>
             <select id="fabMeetingTypeSelect" class="select"></select>
@@ -1361,9 +1409,7 @@
     </div>
   </div>
 
-  <!-- =======================================================================
-       MODAL F: EDIT EXISTING ITEM / MEETING MODAL
-       ======================================================================= -->
+  <!-- MODAL F: EDIT EXISTING ITEM / MEETING MODAL -->
   <div id="editItemModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Edit Item">
     <div class="modal-sheet narrow">
       <div class="modal-header">
@@ -1440,9 +1486,7 @@
     </div>
   </div>
 
-  <!-- =======================================================================
-       MODAL C: 2-TAP "QUICK PASTE FROM CHATGPT" (OUTLOOK SCREENSHOT INTAKE)
-       ======================================================================= -->
+  <!-- MODAL C: QUICK PASTE FROM CHATGPT -->
   <div id="chatGptModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Quick Paste from ChatGPT">
     <div class="modal-sheet narrow">
       <div class="modal-header">
@@ -1482,9 +1526,7 @@
     </div>
   </div>
 
-  <!-- =======================================================================
-       MODAL D: HOUSE ROSTER & CONSUMERS (12 HOUSES)
-       ======================================================================= -->
+  <!-- MODAL D: HOUSE ROSTER & CONSUMERS -->
   <div id="rosterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="House Roster and Consumers">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -1506,9 +1548,7 @@
     </div>
   </div>
 
-  <!-- =======================================================================
-       MODAL E: SEASONAL PALETTES & 4 CUSTOM HEX COLOR-IN SWATCHES
-       ======================================================================= -->
+  <!-- MODAL E: SEASONAL PALETTES & CUSTOM SWATCHES -->
   <div id="paletteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Seasonal and Custom Colors">
     <div class="modal-sheet narrow">
       <div class="modal-header">
@@ -1542,9 +1582,6 @@
   </div>
 
   <script>
-    /* =========================================================================
-       GLOBAL SPLASH DISMISSAL & REPLAY (Guaranteed immediate mobile Safari tap)
-       ========================================================================= */
     window.__dismissWelcomeSplash = function (e) {
       if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
       var el = document.getElementById('welcomeSplashOverlay');
@@ -1574,6 +1611,7 @@
       var STORAGE_KEY = 'ps_house_bubbles_v3';
       var CUSTOM_TYPE_SENTINEL = '__ADD_CUSTOM__';
       var GENERAL_HOUSE_ID = '__GENERAL__';
+      var SWIPE_REVEAL_PX = 92;
 
       var DEFAULT_MEETING_TYPES = ['Personal', '1:1', 'Training', 'General'];
 
@@ -1581,81 +1619,51 @@
         lilac_sage: {
           label: 'Lilac & Sage',
           vars: {
-            '--bg-page': '#fbf8ff',
-            '--bg-subtle': '#f4eeff',
-            '--bg-sage': '#edf8f2',
-            '--border-soft': '#e6d8fb',
-            '--border-sage': '#c3e8d4',
-            '--accent-plum': '#7c3aed',
-            '--accent-plum-dark': '#5b21b6',
-            '--accent-sage': '#1d7a4f',
+            '--bg-page': '#fbf8ff', '--bg-subtle': '#f4eeff', '--bg-sage': '#edf8f2',
+            '--border-soft': '#e6d8fb', '--border-sage': '#c3e8d4',
+            '--accent-plum': '#7c3aed', '--accent-plum-dark': '#5b21b6', '--accent-sage': '#1d7a4f',
             '--splash-grad': 'linear-gradient(145deg, #f3e8ff 0%, #fcfaff 52%, #dcfce7 100%)',
-            '--orb-1': '#e9d5ff',
-            '--orb-2': '#a7f3d0'
+            '--orb-1': '#e9d5ff', '--orb-2': '#a7f3d0'
           }
         },
         spring_blossom: {
           label: 'Spring Blossom',
           vars: {
-            '--bg-page': '#fff9fc',
-            '--bg-subtle': '#fce7f3',
-            '--bg-sage': '#ecfdf5',
-            '--border-soft': '#fbcfe8',
-            '--border-sage': '#bbf7d0',
-            '--accent-plum': '#c026d3',
-            '--accent-plum-dark': '#86198f',
-            '--accent-sage': '#15803d',
+            '--bg-page': '#fff9fc', '--bg-subtle': '#fce7f3', '--bg-sage': '#ecfdf5',
+            '--border-soft': '#fbcfe8', '--border-sage': '#bbf7d0',
+            '--accent-plum': '#c026d3', '--accent-plum-dark': '#86198f', '--accent-sage': '#15803d',
             '--splash-grad': 'linear-gradient(145deg, #fce7f3 0%, #fff9fc 52%, #dcfce7 100%)',
-            '--orb-1': '#f5d0fe',
-            '--orb-2': '#bbf7d0'
+            '--orb-1': '#f5d0fe', '--orb-2': '#bbf7d0'
           }
         },
         summer_meadow: {
           label: 'Summer Meadow',
           vars: {
-            '--bg-page': '#fafef9',
-            '--bg-subtle': '#f3e8ff',
-            '--bg-sage': '#ecfccb',
-            '--border-soft': '#e9d5ff',
-            '--border-sage': '#bef264',
-            '--accent-plum': '#7e22ce',
-            '--accent-plum-dark': '#581c87',
-            '--accent-sage': '#3f6212',
+            '--bg-page': '#fafef9', '--bg-subtle': '#f3e8ff', '--bg-sage': '#ecfccb',
+            '--border-soft': '#e9d5ff', '--border-sage': '#bef264',
+            '--accent-plum': '#7e22ce', '--accent-plum-dark': '#581c87', '--accent-sage': '#3f6212',
             '--splash-grad': 'linear-gradient(145deg, #fef9c3 0%, #fafef9 52%, #d1fae5 100%)',
-            '--orb-1': '#fde68a',
-            '--orb-2': '#a7f3d0'
+            '--orb-1': '#fde68a', '--orb-2': '#a7f3d0'
           }
         },
         autumn_harvest: {
           label: 'Autumn Harvest',
           vars: {
-            '--bg-page': '#fdfaf7',
-            '--bg-subtle': '#f5ebff',
-            '--bg-sage': '#f0fdf4',
-            '--border-soft': '#e9d5ff',
-            '--border-sage': '#bbf7d0',
-            '--accent-plum': '#6b21a8',
-            '--accent-plum-dark': '#4c1d95',
-            '--accent-sage': '#166534',
+            '--bg-page': '#fdfaf7', '--bg-subtle': '#f5ebff', '--bg-sage': '#f0fdf4',
+            '--border-soft': '#e9d5ff', '--border-sage': '#bbf7d0',
+            '--accent-plum': '#6b21a8', '--accent-plum-dark': '#4c1d95', '--accent-sage': '#166534',
             '--splash-grad': 'linear-gradient(145deg, #f3e8ff 0%, #fffbeb 52%, #dcfce7 100%)',
-            '--orb-1': '#e9d5ff',
-            '--orb-2': '#fde68a'
+            '--orb-1': '#e9d5ff', '--orb-2': '#fde68a'
           }
         },
         winter_frost: {
           label: 'Winter Frost',
           vars: {
-            '--bg-page': '#f8faff',
-            '--bg-subtle': '#eef2ff',
-            '--bg-sage': '#f0fdfa',
-            '--border-soft': '#c7d2fe',
-            '--border-sage': '#99f6e4',
-            '--accent-plum': '#6366f1',
-            '--accent-plum-dark': '#4338ca',
-            '--accent-sage': '#0f766e',
+            '--bg-page': '#f8faff', '--bg-subtle': '#eef2ff', '--bg-sage': '#f0fdfa',
+            '--border-soft': '#c7d2fe', '--border-sage': '#99f6e4',
+            '--accent-plum': '#6366f1', '--accent-plum-dark': '#4338ca', '--accent-sage': '#0f766e',
             '--splash-grad': 'linear-gradient(145deg, #e0e7ff 0%, #f8faff 52%, #ccfbf1 100%)',
-            '--orb-1': '#c7d2fe',
-            '--orb-2': '#99f6e4'
+            '--orb-1': '#c7d2fe', '--orb-2': '#99f6e4'
           }
         }
       };
@@ -1669,90 +1677,20 @@
       ];
 
       var CADENCE_TEMPLATES = [
-        {
-          title: 'EIM Entry & SC Contact (24h / 72h Med Error & Restraint)',
-          category: 'Paperwork / Deadlines',
-          recurrence: 'Daily',
-          notes: 'Daily: Enter incidents within 24 hrs (med error & restraint 72 hrs). Contact SC once submitted.'
-        },
-        {
-          title: 'Respond to SC & Family Emails (24h M-F) & Set-Works Review',
-          category: 'Paperwork / Deadlines',
-          recurrence: 'Daily',
-          notes: 'Daily: Respond to all SC/family emails within 24 hrs M-F, complete due paperwork, review Set-Works.'
-        },
-        {
-          title: 'EIM Weekly Finalization (Prior to Wed 4:30 PM)',
-          category: 'Paperwork / Deadlines',
-          recurrence: 'Weekly',
-          notes: 'Weekly: Finalize all open EIMs prior to Wednesday at 4:30 PM.'
-        },
-        {
-          title: 'Weekly Med Error Debrief, Non-Oral Meds & Billing/Training Review',
-          category: 'Paperwork / Deadlines',
-          recurrence: 'Weekly',
-          notes: 'Weekly: Reorder topical/eyedrops/MiraLAX/injections; review training, missing billing notes, refusals & SC issues.'
-        },
-        {
-          title: 'Monthly Physical Oversight & Protocols (GERD, Constipation, Falls)',
-          category: 'Inspections',
-          recurrence: 'Monthly',
-          notes: 'Monthly: Site inspect home and verify GERD, Constipation & Falls protocols are current.'
-        },
-        {
-          title: 'Monthly Fire Drill Review (< 2:30 min & Alternating Exits)',
-          category: 'Inspections',
-          recurrence: 'Monthly',
-          notes: 'Monthly: Verify drill < 2:30 min (repeat fail within 24h), alternate exits monthly, awake night drill quarterly.'
-        },
-        {
-          title: 'Monthly Medical Oversight, HRST & CORS Spend-Down Review',
-          category: 'Paperwork / Deadlines',
-          recurrence: 'Monthly',
-          notes: 'Monthly: Ensure medical consults, update HRST by deadline, check CORS email for spend-downs.'
-        },
-        {
-          title: 'Quarterly Consumer Review (Set-Works) & Critical Info Sign-In',
-          category: 'Paperwork / Deadlines',
-          recurrence: 'Quarterly',
-          notes: 'Quarterly: Complete in Set-Works Forms section; review critical info sign-in sheets.'
-        },
-        {
-          title: 'Quarterly Awake Night Inspection (with PC) & LIS QA Prep',
-          category: 'Inspections',
-          recurrence: 'Quarterly',
-          notes: 'Quarterly: Conduct awake night inspection with PC; review outcome docs, fire drills, SNAPS & LIS readiness.'
-        },
-        {
-          title: 'Annual Assessment & SNAP (>= 30 Days Prior to ISP)',
-          category: 'Paperwork / Deadlines',
-          recurrence: 'Annually',
-          notes: 'Annually: Update on Set-Works and date at least 30 days before annual ISP meeting date.'
-        },
-        {
-          title: 'Consumer Annual ISP Meeting (~3 Months Prior Invite Prep)',
-          category: 'Meetings',
-          recurrence: 'Annually',
-          notes: 'Annually: SC emails invite ~3 months prior; update HRST & Set-Works outcome end dates prior to ISP.'
-        },
-        {
-          title: 'Annual Consents, Door Lock, Emergency Med, Fire, Dental & Demo Photo',
-          category: 'Paperwork / Deadlines',
-          recurrence: 'Annually',
-          notes: 'Annually: Consents/door lock, Emergency Medical Plan, Fire safety, Dental plan, Demo photo, ESSP, Inventory, Physicals.'
-        },
-        {
-          title: 'Waiver Monitoring Plan of Correction (Within 1 Week)',
-          category: 'Paperwork / Deadlines',
-          recurrence: 'None',
-          notes: 'As Needed: Complete POC within 1 week of receipt; update plans/protocols & train trainers.'
-        },
-        {
-          title: 'Medical Appointment Backup / In-Ratio Coverage',
-          category: 'Appointments',
-          recurrence: 'None',
-          notes: 'As Needed: Serve as backup to APC & PC or assist with ratio coverage when available.'
-        }
+        { title: 'EIM Entry & SC Contact (24h / 72h Med Error & Restraint)', category: 'Paperwork / Deadlines', recurrence: 'Daily', notes: 'Daily: Enter incidents within 24 hrs (med error & restraint 72 hrs). Contact SC once submitted.' },
+        { title: 'Respond to SC & Family Emails (24h M-F) & Set-Works Review', category: 'Paperwork / Deadlines', recurrence: 'Daily', notes: 'Daily: Respond to all SC/family emails within 24 hrs M-F, complete due paperwork, review Set-Works.' },
+        { title: 'EIM Weekly Finalization (Prior to Wed 4:30 PM)', category: 'Paperwork / Deadlines', recurrence: 'Weekly', notes: 'Weekly: Finalize all open EIMs prior to Wednesday at 4:30 PM.' },
+        { title: 'Weekly Med Error Debrief, Non-Oral Meds & Billing/Training Review', category: 'Paperwork / Deadlines', recurrence: 'Weekly', notes: 'Weekly: Reorder topical/eyedrops/MiraLAX/injections; review training, missing billing notes, refusals & SC issues.' },
+        { title: 'Monthly Physical Oversight & Protocols (GERD, Constipation, Falls)', category: 'Inspections', recurrence: 'Monthly', notes: 'Monthly: Site inspect home and verify GERD, Constipation & Falls protocols are current.' },
+        { title: 'Monthly Fire Drill Review (< 2:30 min & Alternating Exits)', category: 'Inspections', recurrence: 'Monthly', notes: 'Monthly: Verify drill < 2:30 min (repeat fail within 24h), alternate exits monthly, awake night drill quarterly.' },
+        { title: 'Monthly Medical Oversight, HRST & CORS Spend-Down Review', category: 'Paperwork / Deadlines', recurrence: 'Monthly', notes: 'Monthly: Ensure medical consults, update HRST by deadline, check CORS email for spend-downs.' },
+        { title: 'Quarterly Consumer Review (Set-Works) & Critical Info Sign-In', category: 'Paperwork / Deadlines', recurrence: 'Quarterly', notes: 'Quarterly: Complete in Set-Works Forms section; review critical info sign-in sheets.' },
+        { title: 'Quarterly Awake Night Inspection (with PC) & LIS QA Prep', category: 'Inspections', recurrence: 'Quarterly', notes: 'Quarterly: Conduct awake night inspection with PC; review outcome docs, fire drills, SNAPS & LIS readiness.' },
+        { title: 'Annual Assessment & SNAP (>= 30 Days Prior to ISP)', category: 'Paperwork / Deadlines', recurrence: 'Annually', notes: 'Annually: Update on Set-Works and date at least 30 days before annual ISP meeting date.' },
+        { title: 'Consumer Annual ISP Meeting (~3 Months Prior Invite Prep)', category: 'Meetings', recurrence: 'Annually', notes: 'Annually: SC emails invite ~3 months prior; update HRST & Set-Works outcome end dates prior to ISP.' },
+        { title: 'Annual Consents, Door Lock, Emergency Med, Fire, Dental & Demo Photo', category: 'Paperwork / Deadlines', recurrence: 'Annually', notes: 'Annually: Consents/door lock, Emergency Medical Plan, Fire safety, Dental plan, Demo photo, ESSP, Inventory, Physicals.' },
+        { title: 'Waiver Monitoring Plan of Correction (Within 1 Week)', category: 'Paperwork / Deadlines', recurrence: 'None', notes: 'As Needed: Complete POC within 1 week of receipt; update plans/protocols & train trainers.' },
+        { title: 'Medical Appointment Backup / In-Ratio Coverage', category: 'Appointments', recurrence: 'None', notes: 'As Needed: Serve as backup to APC & PC or assist with ratio coverage when available.' }
       ];
 
       function isoDateOffset(days) {
@@ -1781,11 +1719,7 @@
         } else if (h.initials) {
           list = String(h.initials).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
         }
-        return Object.assign({}, h, {
-          consumerList: list,
-          consumers: list.length,
-          initials: list.join(', ')
-        });
+        return Object.assign({}, h, { consumerList: list, consumers: list.length, initials: list.join(', ') });
       }
 
       function syncHouseConsumers(house, newList) {
@@ -1814,67 +1748,11 @@
 
       function getDefaultItems() {
         return [
-          {
-            id: 'demo-1',
-            houseId: 'lehigh-1',
-            title: 'EIM Weekly Finalization (Before Wed 4:30 PM)',
-            category: 'Paperwork / Deadlines',
-            date: isoDateOffset(0),
-            startTime: '15:30',
-            recurrence: 'Weekly',
-            notes: 'Verify 24h/72h entries and confirm SC was contacted.',
-            completed: false,
-            fillColor: '#f3e8ff'
-          },
-          {
-            id: 'demo-2',
-            houseId: 'lehigh-2',
-            title: 'Monthly Physical Oversight & GERD/Falls Protocols',
-            category: 'Inspections',
-            date: isoDateOffset(1),
-            startTime: '10:00',
-            recurrence: 'Monthly',
-            notes: 'Site inspect home; verify GERD, Constipation & Falls protocols are current.',
-            completed: false,
-            fillColor: '#d1fae5'
-          },
-          {
-            id: 'demo-3',
-            houseId: 'kutztown-1',
-            title: 'Annual Assessment & SNAP (>= 30 Days Pre-ISP)',
-            category: 'Paperwork / Deadlines',
-            date: isoDateOffset(12),
-            startTime: '13:00',
-            recurrence: 'Annually',
-            notes: 'Complete on Set-Works and date at least 30 days before annual ISP meeting.',
-            completed: false,
-            fillColor: '#e9d5ff'
-          },
-          {
-            id: 'demo-4',
-            houseId: 'kutztown-2',
-            title: 'Consumer Annual ISP Team Meeting',
-            category: 'Meetings',
-            meetingType: 'General',
-            date: isoDateOffset(2),
-            startTime: '11:00',
-            recurrence: 'Annually',
-            notes: 'Verify HRST and Set-Works outcome end dates updated prior to ISP.',
-            completed: false,
-            fillColor: '#a7f3d0'
-          },
-          {
-            id: 'demo-5',
-            houseId: 'lehigh-4',
-            title: 'Medical Consult Follow-Up & Dental Plan Check',
-            category: 'Appointments',
-            date: isoDateOffset(4),
-            startTime: '09:30',
-            recurrence: 'None',
-            notes: 'Ensure consult form is filed and PC has ratio coverage if needed.',
-            completed: false,
-            fillColor: '#fce7f3'
-          }
+          { id: 'demo-1', houseId: 'lehigh-1', title: 'EIM Weekly Finalization (Before Wed 4:30 PM)', category: 'Paperwork / Deadlines', date: isoDateOffset(0), startTime: '15:30', recurrence: 'Weekly', notes: 'Verify 24h/72h entries and confirm SC was contacted.', completed: false, fillColor: '#f3e8ff' },
+          { id: 'demo-2', houseId: 'lehigh-2', title: 'Monthly Physical Oversight & GERD/Falls Protocols', category: 'Inspections', date: isoDateOffset(1), startTime: '10:00', recurrence: 'Monthly', notes: 'Site inspect home; verify GERD, Constipation & Falls protocols are current.', completed: false, fillColor: '#d1fae5' },
+          { id: 'demo-3', houseId: 'kutztown-1', title: 'Annual Assessment & SNAP (>= 30 Days Pre-ISP)', category: 'Paperwork / Deadlines', date: isoDateOffset(12), startTime: '13:00', recurrence: 'Annually', notes: 'Complete on Set-Works and date at least 30 days before annual ISP meeting.', completed: false, fillColor: '#e9d5ff' },
+          { id: 'demo-4', houseId: 'kutztown-2', title: 'Consumer Annual ISP Team Meeting', category: 'Meetings', meetingType: 'General', date: isoDateOffset(2), startTime: '11:00', recurrence: 'Annually', notes: 'Verify HRST and Set-Works outcome end dates updated prior to ISP.', completed: false, fillColor: '#a7f3d0' },
+          { id: 'demo-5', houseId: 'lehigh-4', title: 'Medical Consult Follow-Up & Dental Plan Check', category: 'Appointments', date: isoDateOffset(4), startTime: '09:30', recurrence: 'None', notes: 'Ensure consult form is filed and PC has ratio coverage if needed.', completed: false, fillColor: '#fce7f3' }
         ];
       }
 
@@ -1901,9 +1779,7 @@
       function loadState() {
         try {
           var raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            return { houses: getDefaultHouses(), items: getDefaultItems(), settings: getDefaultSettings() };
-          }
+          if (!raw) return { houses: getDefaultHouses(), items: getDefaultItems(), settings: getDefaultSettings() };
           var parsed = JSON.parse(raw);
           var houses = Array.isArray(parsed.houses) && parsed.houses.length === 12
             ? parsed.houses.map(normalizeHouse)
@@ -1924,10 +1800,7 @@
 
       function saveState() {
         try {
-          localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({ houses: state.houses, items: state.items, settings: state.settings })
-          );
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ houses: state.houses, items: state.items, settings: state.settings }));
         } catch (e) {
           showToast('Could not save changes to device storage.', true);
         }
@@ -1935,21 +1808,121 @@
 
       function escapeHtml(str) {
         return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
 
       function applyThemeVariables() {
         var theme = SEASONAL_THEMES[state.settings.paletteKey] || SEASONAL_THEMES.lilac_sage;
         var root = document.documentElement;
-        Object.keys(theme.vars).forEach(function (k) {
-          root.style.setProperty(k, theme.vars[k]);
-        });
+        Object.keys(theme.vars).forEach(function (k) { root.style.setProperty(k, theme.vars[k]); });
         document.getElementById('headerPaletteLabel').textContent = theme.label;
         document.getElementById('headerSwatchDot').style.background = state.settings.activeSwatch;
+      }
+
+      function closeAllSwipes(exceptEl) {
+        document.querySelectorAll('.swipe-item.is-open').forEach(function (el) {
+          if (el !== exceptEl) {
+            el.classList.remove('is-open');
+            var c = el.querySelector('.swipe-content');
+            if (c) c.style.transform = '';
+          }
+        });
+      }
+
+      /* =======================================================================
+         SWIPE-LEFT GESTURE HANDLER (Touch + Mouse Drag)
+         ======================================================================= */
+      function initSwipeGestures(container) {
+        if (!container) return;
+        var activeItem = null;
+        var activeContent = null;
+        var startX = 0;
+        var startY = 0;
+        var baseOffset = 0;
+        var currentX = 0;
+        var dragging = false;
+        var isHorizontal = null;
+
+        function onStart(clientX, clientY, target) {
+          if (target.closest('button, input, select, textarea, a')) return;
+          var item = target.closest('.swipe-item');
+          if (!item) { closeAllSwipes(); return; }
+          var content = item.querySelector('.swipe-content');
+          if (!content) return;
+
+          closeAllSwipes(item);
+          activeItem = item;
+          activeContent = content;
+          startX = clientX;
+          startY = clientY;
+          baseOffset = item.classList.contains('is-open') ? -SWIPE_REVEAL_PX : 0;
+          currentX = baseOffset;
+          dragging = true;
+          isHorizontal = null;
+        }
+
+        function onMove(clientX, clientY, e) {
+          if (!dragging || !activeContent) return;
+          var dx = clientX - startX;
+          var dy = clientY - startY;
+
+          if (isHorizontal === null) {
+            if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+            isHorizontal = Math.abs(dx) > Math.abs(dy);
+            if (!isHorizontal) { dragging = false; return; }
+            activeContent.classList.add('is-dragging');
+          }
+
+          if (e && e.cancelable) e.preventDefault();
+          var next = baseOffset + dx;
+          if (next > 0) next = 0;
+          if (next < -SWIPE_REVEAL_PX - 18) next = -SWIPE_REVEAL_PX - 18;
+          currentX = next;
+          activeContent.style.transform = 'translateX(' + next + 'px)';
+        }
+
+        function onEnd() {
+          if (!dragging || !activeItem || !activeContent) { dragging = false; return; }
+          activeContent.classList.remove('is-dragging');
+          if (isHorizontal) {
+            if (currentX < -(SWIPE_REVEAL_PX * 0.4)) {
+              activeItem.classList.add('is-open');
+              activeContent.style.transform = 'translateX(-' + SWIPE_REVEAL_PX + 'px)';
+            } else {
+              activeItem.classList.remove('is-open');
+              activeContent.style.transform = '';
+            }
+          }
+          dragging = false;
+          activeItem = null;
+          activeContent = null;
+          isHorizontal = null;
+        }
+
+        container.addEventListener('touchstart', function (e) {
+          if (e.touches.length !== 1) return;
+          onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+        }, { passive: true });
+
+        container.addEventListener('touchmove', function (e) {
+          if (e.touches.length !== 1) return;
+          onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+        }, { passive: false });
+
+        container.addEventListener('touchend', onEnd);
+        container.addEventListener('touchcancel', onEnd);
+
+        // Mouse drag support for desktop testing
+        container.addEventListener('mousedown', function (e) {
+          if (e.button !== 0) return;
+          onStart(e.clientX, e.clientY, e.target);
+        });
+        window.addEventListener('mousemove', function (e) {
+          if (!dragging) return;
+          onMove(e.clientX, e.clientY, e);
+        });
+        window.addEventListener('mouseup', onEnd);
       }
 
       function populateMeetingTypeSelect(selectEl, selectedVal) {
@@ -1960,23 +1933,15 @@
         }).join('');
         html += '<option value="' + CUSTOM_TYPE_SENTINEL + '">+ Add custom type...</option>';
         selectEl.innerHTML = html;
-        if (selectedVal && types.indexOf(selectedVal) !== -1) {
-          selectEl.value = selectedVal;
-        } else if (types.length > 0) {
-          selectEl.value = types[0];
-        }
+        if (selectedVal && types.indexOf(selectedVal) !== -1) selectEl.value = selectedVal;
+        else if (types.length > 0) selectEl.value = types[0];
       }
 
       function addCustomMeetingType(rawName, selectEl, rowEl, inputEl) {
         var name = String(rawName || '').trim();
         if (!name) return;
-        var exists = state.settings.meetingTypes.find(function (t) {
-          return t.toLowerCase() === name.toLowerCase();
-        });
-        if (!exists) {
-          state.settings.meetingTypes.push(name);
-          saveState();
-        }
+        var exists = state.settings.meetingTypes.find(function (t) { return t.toLowerCase() === name.toLowerCase(); });
+        if (!exists) { state.settings.meetingTypes.push(name); saveState(); }
         var chosen = exists || name;
         populateMeetingTypeSelect(document.getElementById('dMeetingType'), chosen);
         populateMeetingTypeSelect(document.getElementById('fabMeetingTypeSelect'), chosen);
@@ -1988,6 +1953,7 @@
       }
 
       function openEditItemModal(itemId) {
+        closeAllSwipes();
         var item = state.items.find(function (x) { return x.id === itemId; });
         if (!item) return;
 
@@ -2022,27 +1988,17 @@
       }
 
       function getDueClassification(item) {
-        if (!item.date) {
-          return { tier: 4, label: 'Flexible Date', cls: 'urgency-calm', dotType: null };
-        }
+        if (!item.date) return { tier: 4, label: 'Flexible Date', cls: 'urgency-calm', dotType: null };
         var parts = item.date.split('-').map(Number);
-        if (parts.length !== 3) {
-          return { tier: 4, label: item.date, cls: 'urgency-calm', dotType: null };
-        }
-        var today = new Date();
-        today.setHours(0, 0, 0, 0);
+        if (parts.length !== 3) return { tier: 4, label: item.date, cls: 'urgency-calm', dotType: null };
+        var today = new Date(); today.setHours(0, 0, 0, 0);
         var target = new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0);
         var diffDays = Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-
         if (diffDays < 0) return { tier: 1, label: 'Overdue', cls: 'urgency-overdue', dotType: 'red' };
         if (diffDays === 0) return { tier: 1, label: 'Due Today', cls: 'urgency-overdue', dotType: 'red' };
-        if (diffDays <= 2) {
-          return { tier: 2, label: diffDays === 1 ? 'Due Tomorrow • 48h' : 'Coming Up • 48h', cls: 'urgency-soon', dotType: 'amber' };
-        }
+        if (diffDays <= 2) return { tier: 2, label: diffDays === 1 ? 'Due Tomorrow • 48h' : 'Coming Up • 48h', cls: 'urgency-soon', dotType: 'amber' };
         var isPrepTask = /30\s*day|isp|monthly|annual|quarterly|hrst|assessment|oversight/i.test(item.title + ' ' + item.notes);
-        if (diffDays <= 30 && isPrepTask) {
-          return { tier: 3, label: 'Prep Window • ' + diffDays + 'd', cls: 'urgency-prep', dotType: null };
-        }
+        if (diffDays <= 30 && isPrepTask) return { tier: 3, label: 'Prep Window • ' + diffDays + 'd', cls: 'urgency-prep', dotType: null };
         return { tier: 4, label: 'In ' + diffDays + ' days', cls: 'urgency-calm', dotType: null };
       }
 
@@ -2067,35 +2023,21 @@
         var houseLabel = house ? house.name + ' (' + house.region + ')' : (item.meetingType ? item.meetingType + ' Meeting' : 'General');
         var parts = (item.date || isoDateOffset(0)).split('-').map(Number);
         var tParts = (item.startTime || '09:00').split(':').map(Number);
-
         var start = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1, tParts[0] || 9, tParts[1] || 0, 0);
         var end = new Date(start.getTime() + 45 * 60 * 1000);
-
         function toIcsUtc(dt) {
           var pad = function (n) { return String(n).padStart(2, '0'); };
-          return (
-            dt.getUTCFullYear() + pad(dt.getUTCMonth() + 1) + pad(dt.getUTCDate()) +
-            'T' + pad(dt.getUTCHours()) + pad(dt.getUTCMinutes()) + pad(dt.getUTCSeconds()) + 'Z'
-          );
+          return dt.getUTCFullYear() + pad(dt.getUTCMonth() + 1) + pad(dt.getUTCDate()) + 'T' + pad(dt.getUTCHours()) + pad(dt.getUTCMinutes()) + pad(dt.getUTCSeconds()) + 'Z';
         }
-
         function escIcs(txt) {
           return String(txt || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
         }
-
         var uid = item.id + '@program-specialist-bubbles';
         var tagPrefix = house ? house.name : (item.meetingType || 'General');
         var summary = escIcs('[' + tagPrefix + '] ' + item.title);
-        var desc = escIcs(
-          (item.notes ? item.notes + ' | ' : '') +
-          'Category: ' + item.category +
-          (item.meetingType ? ' (' + item.meetingType + ')' : '') +
-          ' | Scope: ' + houseLabel
-        );
-
+        var desc = escIcs((item.notes ? item.notes + ' | ' : '') + 'Category: ' + item.category + (item.meetingType ? ' (' + item.meetingType + ')' : '') + ' | Scope: ' + houseLabel);
         return [
-          'BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + toIcsUtc(new Date()),
-          'DTSTART:' + toIcsUtc(start), 'DTEND:' + toIcsUtc(end),
+          'BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + toIcsUtc(new Date()), 'DTSTART:' + toIcsUtc(start), 'DTEND:' + toIcsUtc(end),
           'SUMMARY:' + summary, 'DESCRIPTION:' + desc, 'LOCATION:' + escIcs(houseLabel),
           'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:Tomorrow: ' + summary, 'END:VALARM',
           'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:In 2 hours: ' + summary, 'END:VALARM',
@@ -2104,92 +2046,56 @@
       }
 
       function downloadIcsForItems(itemsList, filename) {
-        if (!itemsList || itemsList.length === 0) {
-          showToast('No open upcoming deadlines to export right now.', true);
-          return;
-        }
-        var content = [
-          'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Program Specialist House Bubbles//EN',
-          'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
-          itemsList.map(buildIcsEventBlock).join('\r\n'), 'END:VCALENDAR'
-        ].join('\r\n');
-
+        if (!itemsList || itemsList.length === 0) { showToast('No open upcoming deadlines to export right now.', true); return; }
+        var content = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Program Specialist House Bubbles//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', itemsList.map(buildIcsEventBlock).join('\r\n'), 'END:VCALENDAR'].join('\r\n');
         var blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
         var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        var a = document.createElement('a'); a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         showToast('Calendar alert downloaded! Tap "Add to Calendar" on your iPhone for lock-screen reminders.');
       }
 
       function showToast(message, isWarn, enableUndo) {
         var banner = document.getElementById('toastBanner');
-        var textEl = document.getElementById('toastText');
-        var undoBtn = document.getElementById('toastUndoBtn');
-        textEl.textContent = message;
+        document.getElementById('toastText').textContent = message;
         banner.classList.add('is-visible');
         banner.classList.toggle('is-warn', Boolean(isWarn));
-        undoBtn.style.display = enableUndo ? 'inline-block' : 'none';
+        document.getElementById('toastUndoBtn').style.display = enableUndo ? 'inline-block' : 'none';
       }
 
-      function hideToast() {
-        document.getElementById('toastBanner').classList.remove('is-visible');
-      }
+      function hideToast() { document.getElementById('toastBanner').classList.remove('is-visible'); }
 
       function toggleCompleteTask(itemId) {
         var idx = state.items.findIndex(function (x) { return x.id === itemId; });
         if (idx === -1) return;
-
         state.lastUndoSnapshot = JSON.stringify(state.items);
-
         var item = state.items[idx];
-        var wasDone = Boolean(item.completed);
-        item.completed = !wasDone;
-
+        item.completed = !Boolean(item.completed);
         if (item.completed) {
           if (!item.fillColor) item.fillColor = state.settings.activeSwatch;
           var phrase = ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
-
           if (item.recurrence && item.recurrence !== 'None') {
             var nextDate = addCadenceToDate(item.date, item.recurrence);
             state.items.unshift({
               id: 'rec-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-              houseId: item.houseId,
-              title: item.title,
-              category: item.category,
-              meetingType: item.meetingType || '',
-              date: nextDate,
-              startTime: item.startTime || '',
-              recurrence: item.recurrence,
-              notes: item.notes || '',
-              completed: false,
-              fillColor: state.settings.activeSwatch
+              houseId: item.houseId, title: item.title, category: item.category, meetingType: item.meetingType || '',
+              date: nextDate, startTime: item.startTime || '', recurrence: item.recurrence, notes: item.notes || '',
+              completed: false, fillColor: state.settings.activeSwatch
             });
             showToast(phrase + ' Next ' + item.recurrence.toLowerCase() + ' cycle queued for ' + nextDate + '.', false, true);
           } else {
             showToast(phrase, false, true);
           }
         }
-
         saveState();
         renderAll();
       }
 
       function renderSummaryCounts() {
         var totalConsumers = state.houses.reduce(function (s, h) { return s + (Number(h.consumers) || 0); }, 0);
-        var lehighConsumers = state.houses
-          .filter(function (h) { return h.region === 'Lehigh'; })
-          .reduce(function (s, h) { return s + (Number(h.consumers) || 0); }, 0);
-        var kutztownConsumers = state.houses
-          .filter(function (h) { return h.region === 'Kutztown'; })
-          .reduce(function (s, h) { return s + (Number(h.consumers) || 0); }, 0);
-
-        document.getElementById('subRosterSummary').textContent =
-          '12 Houses (7 Lehigh • 5 Kutztown) • ' + totalConsumers + ' Consumers';
+        var lehighConsumers = state.houses.filter(function (h) { return h.region === 'Lehigh'; }).reduce(function (s, h) { return s + (Number(h.consumers) || 0); }, 0);
+        var kutztownConsumers = state.houses.filter(function (h) { return h.region === 'Kutztown'; }).reduce(function (s, h) { return s + (Number(h.consumers) || 0); }, 0);
+        document.getElementById('subRosterSummary').textContent = '12 Houses (7 Lehigh • 5 Kutztown) • ' + totalConsumers + ' Consumers';
         document.getElementById('lehighConsumerBadge').textContent = lehighConsumers + ' Consumers';
         document.getElementById('kutztownConsumerBadge').textContent = kutztownConsumers + ' Consumers';
       }
@@ -2202,21 +2108,16 @@
             if (a.urg.tier !== b.urg.tier) return a.urg.tier - b.urg.tier;
             return (a.item.date || '9999').localeCompare(b.item.date || '9999');
           });
-
         var top3 = openSorted.slice(0, 3);
         var urgentCount = openSorted.filter(function (x) { return x.urg.tier <= 2; }).length;
-        document.getElementById('top3BadgeCount').textContent =
-          urgentCount > 0 ? urgentCount + ' due soon / urgent' : top3.length + ' top priorities';
+        document.getElementById('top3BadgeCount').textContent = urgentCount > 0 ? urgentCount + ' due soon / urgent' : top3.length + ' top priorities';
 
         var body = document.getElementById('priorityStripBody');
         body.classList.toggle('is-collapsed', state.stripCollapsed);
         document.getElementById('priorityCollapseLabel').textContent = state.stripCollapsed ? 'Show ▼' : 'Hide ▲';
 
         if (top3.length === 0) {
-          body.innerHTML =
-            '<div class="priority-card" style="grid-column:1/-1;text-align:center;">' +
-            '<p style="margin:0;font-size:13px;font-weight:700;color:var(--accent-sage);">All caught up across all 12 houses! Enjoy the calm.</p>' +
-            '</div>';
+          body.innerHTML = '<div class="priority-card" style="grid-column:1/-1;text-align:center;"><p style="margin:0;font-size:13px;font-weight:700;color:var(--accent-sage);">All caught up across all 12 houses! Enjoy the calm.</p></div>';
           return;
         }
 
@@ -2224,31 +2125,31 @@
           var it = entry.item;
           var urg = entry.urg;
           var house = state.houses.find(function (h) { return h.id === it.houseId; });
-          var scopeLabel = house
-            ? house.name + ' (' + house.region + ')'
-            : (it.meetingType ? it.meetingType + ' Meeting' : 'General');
+          var scopeLabel = house ? house.name + ' (' + house.region + ')' : (it.meetingType ? it.meetingType + ' Meeting' : 'General');
 
           return (
-            '<div class="priority-card">' +
-              '<div>' +
-                '<div class="priority-top">' +
-                  '<span class="urgency-pill ' + urg.cls + '">' + escapeHtml(urg.label) + '</span>' +
-                  '<span class="house-tag">' + escapeHtml(scopeLabel) + '</span>' +
-                '</div>' +
-                '<h3 class="priority-item-title" data-edit-id="' + escapeHtml(it.id) + '" style="margin-top:7px;">' +
-                  escapeHtml(it.title) +
-                '</h3>' +
-                '<div class="priority-meta" style="margin-top:3px;">' +
-                  escapeHtml(formatFriendlyDateTime(it)) +
-                  (it.category === 'Meetings' && it.meetingType && house ? ' • ' + escapeHtml(it.meetingType) : '') +
-                  (it.recurrence && it.recurrence !== 'None' ? ' • Repeats ' + escapeHtml(it.recurrence) : '') +
-                '</div>' +
+            '<div class="swipe-item" data-swipe-id="' + escapeHtml(it.id) + '">' +
+              '<div class="swipe-action-bg">' +
+                '<button type="button" class="swipe-edit-trigger" data-edit-id="' + escapeHtml(it.id) + '">✏️<span>Edit</span></button>' +
               '</div>' +
-              '<div class="priority-actions">' +
-                '<button type="button" class="btn-mini" data-complete-id="' + escapeHtml(it.id) + '" style="background:var(--bg-sage);color:var(--accent-sage);">✓ Done</button>' +
-                '<button type="button" class="btn-mini" data-edit-id="' + escapeHtml(it.id) + '">✏️ Edit</button>' +
-                '<button type="button" class="btn-mini" data-ics-id="' + escapeHtml(it.id) + '">🔔 Alert</button>' +
-                (house ? '<button type="button" class="btn-mini" data-jump-house="' + escapeHtml(it.houseId) + '">House</button>' : '') +
+              '<div class="swipe-content priority-card">' +
+                '<div>' +
+                  '<div class="priority-top">' +
+                    '<span class="urgency-pill ' + urg.cls + '">' + escapeHtml(urg.label) + '</span>' +
+                    '<span class="house-tag">' + escapeHtml(scopeLabel) + '</span>' +
+                  '</div>' +
+                  '<h3 class="priority-item-title" style="margin-top:7px;">' + escapeHtml(it.title) + '</h3>' +
+                  '<div class="priority-meta" style="margin-top:3px;">' +
+                    escapeHtml(formatFriendlyDateTime(it)) +
+                    (it.category === 'Meetings' && it.meetingType && house ? ' • ' + escapeHtml(it.meetingType) : '') +
+                    (it.recurrence && it.recurrence !== 'None' ? ' • Repeats ' + escapeHtml(it.recurrence) : '') +
+                  '</div>' +
+                '</div>' +
+                '<div class="priority-actions">' +
+                  '<button type="button" class="btn-mini" data-complete-id="' + escapeHtml(it.id) + '" style="background:var(--bg-sage);color:var(--accent-sage);">✓ Done</button>' +
+                  '<button type="button" class="btn-mini" data-ics-id="' + escapeHtml(it.id) + '">🔔 Alert</button>' +
+                  (house ? '<button type="button" class="btn-mini" data-jump-house="' + escapeHtml(it.houseId) + '">House</button>' : '') +
+                '</div>' +
               '</div>' +
             '</div>'
           );
@@ -2263,60 +2164,38 @@
 
         function buildBubble(house) {
           var hItems = state.items.filter(function (i) { return i.houseId === house.id; });
-          var openItems = hItems
-            .filter(function (i) { return !i.completed; })
-            .sort(function (a, b) {
-              var ua = getDueClassification(a).tier;
-              var ub = getDueClassification(b).tier;
-              if (ua !== ub) return ua - ub;
-              return (a.date || '9999').localeCompare(b.date || '9999');
-            });
+          var openItems = hItems.filter(function (i) { return !i.completed; }).sort(function (a, b) {
+            var ua = getDueClassification(a).tier, ub = getDueClassification(b).tier;
+            if (ua !== ub) return ua - ub;
+            return (a.date || '9999').localeCompare(b.date || '9999');
+          });
           var doneCount = hItems.filter(function (i) { return i.completed; }).length;
           var nextItem = openItems[0];
           var nextUrg = nextItem ? getDueClassification(nextItem) : null;
           var isKutz = house.region === 'Kutztown';
-
-          var dotHtml = '';
-          if (nextUrg && nextUrg.dotType === 'red') {
-            dotHtml = '<span class="alert-dot" title="Due today or overdue"></span>';
-          } else if (nextUrg && nextUrg.dotType === 'amber') {
-            dotHtml = '<span class="alert-dot amber" title="Due within 48 hours"></span>';
-          }
+          var dotHtml = nextUrg && nextUrg.dotType === 'red' ? '<span class="alert-dot" title="Due today or overdue"></span>'
+            : (nextUrg && nextUrg.dotType === 'amber' ? '<span class="alert-dot amber" title="Due within 48 hours"></span>' : '');
 
           return (
             '<button type="button" class="house-bubble ' + (isKutz ? 'region-kutztown' : '') + '" data-open-house="' + escapeHtml(house.id) + '">' +
               '<div class="bubble-top">' +
                 '<div style="min-width:0;">' +
-                  '<div class="bubble-name-row">' +
-                    '<span class="bubble-name">' + escapeHtml(house.name) + '</span>' +
-                    dotHtml +
-                  '</div>' +
-                  '<div class="bubble-sub">' +
-                    house.consumers + (house.consumers === 1 ? ' Consumer' : ' Consumers') +
-                    (house.initials ? ' (' + escapeHtml(house.initials) + ')' : '') +
-                    ' • ' + doneCount + ' colored' +
-                  '</div>' +
+                  '<div class="bubble-name-row"><span class="bubble-name">' + escapeHtml(house.name) + '</span>' + dotHtml + '</div>' +
+                  '<div class="bubble-sub">' + house.consumers + (house.consumers === 1 ? ' Consumer' : ' Consumers') + (house.initials ? ' (' + escapeHtml(house.initials) + ')' : '') + ' • ' + doneCount + ' colored</div>' +
                 '</div>' +
                 '<span class="bubble-open-badge">' + openItems.length + ' open</span>' +
               '</div>' +
               '<div class="bubble-next-box">' +
                 (nextItem
-                  ? '<span class="bubble-next-label">' + escapeHtml(nextUrg.label) + ' • ' + escapeHtml(formatFriendlyDateTime(nextItem)) + '</span>' +
-                    '<p class="bubble-next-title">' + escapeHtml(nextItem.title) + '</p>'
-                  : '<span class="bubble-next-label" style="color:var(--accent-sage);">All Clear</span>' +
-                    '<p class="bubble-next-title" style="color:var(--text-muted);font-weight:600;">Tap to view or add duties</p>') +
+                  ? '<span class="bubble-next-label">' + escapeHtml(nextUrg.label) + ' • ' + escapeHtml(formatFriendlyDateTime(nextItem)) + '</span><p class="bubble-next-title">' + escapeHtml(nextItem.title) + '</p>'
+                  : '<span class="bubble-next-label" style="color:var(--accent-sage);">All Clear</span><p class="bubble-next-title" style="color:var(--text-muted);font-weight:600;">Tap to view or add duties</p>') +
               '</div>' +
             '</button>'
           );
         }
 
-        document.getElementById('lehighBubblesGrid').innerHTML = state.houses
-          .filter(function (h) { return h.region === 'Lehigh'; })
-          .map(buildBubble).join('');
-
-        document.getElementById('kutztownBubblesGrid').innerHTML = state.houses
-          .filter(function (h) { return h.region === 'Kutztown'; })
-          .map(buildBubble).join('');
+        document.getElementById('lehighBubblesGrid').innerHTML = state.houses.filter(function (h) { return h.region === 'Lehigh'; }).map(buildBubble).join('');
+        document.getElementById('kutztownBubblesGrid').innerHTML = state.houses.filter(function (h) { return h.region === 'Kutztown'; }).map(buildBubble).join('');
       }
 
       function renderDrawerConsumers(house) {
@@ -2341,42 +2220,30 @@
         if (!house) return;
 
         document.getElementById('drawerRegionPill').textContent = house.region + ' Region';
-        document.getElementById('drawerConsumerPill').textContent =
-          house.consumers + (house.consumers === 1 ? ' Consumer' : ' Consumers');
+        document.getElementById('drawerConsumerPill').textContent = house.consumers + (house.consumers === 1 ? ' Consumer' : ' Consumers');
         document.getElementById('drawerHouseNameInput').value = house.name;
-
         renderDrawerConsumers(house);
 
         var cats = ['All', 'Appointments', 'Inspections', 'Meetings', 'Paperwork / Deadlines'];
         var allHouseItems = state.items.filter(function (i) { return i.houseId === house.id; });
-
         document.getElementById('drawerCategoryPills').innerHTML = cats.map(function (c) {
           var count = c === 'All' ? allHouseItems.length : allHouseItems.filter(function (i) { return i.category === c; }).length;
           var active = state.drawerCategory === c;
-          return (
-            '<button type="button" data-dcat="' + escapeHtml(c) + '" class="btn ' + (active ? 'btn-plum' : 'btn-soft-plum') + '" style="min-height:38px;padding:6px 12px;font-size:12px;">' +
-              escapeHtml(c) + ' (' + count + ')' +
-            '</button>'
-          );
+          return '<button type="button" data-dcat="' + escapeHtml(c) + '" class="btn ' + (active ? 'btn-plum' : 'btn-soft-plum') + '" style="min-height:38px;padding:6px 12px;font-size:12px;">' + escapeHtml(c) + ' (' + count + ')</button>';
         }).join('');
 
         var filtered = allHouseItems
           .filter(function (i) { return state.drawerCategory === 'All' || i.category === state.drawerCategory; })
           .sort(function (a, b) {
             if (Boolean(a.completed) !== Boolean(b.completed)) return a.completed ? 1 : -1;
-            var ua = getDueClassification(a).tier;
-            var ub = getDueClassification(b).tier;
+            var ua = getDueClassification(a).tier, ub = getDueClassification(b).tier;
             if (ua !== ub) return ua - ub;
             return (a.date || '9999').localeCompare(b.date || '9999');
           });
 
         var listEl = document.getElementById('drawerTasksList');
         if (filtered.length === 0) {
-          listEl.innerHTML =
-            '<div class="task-card" style="text-align:center;padding:24px;">' +
-              '<p style="margin:0;font-weight:700;">No items in this category yet</p>' +
-              '<p style="margin:4px 0 0;font-size:12.5px;color:var(--text-muted);">Tap "+ Add to This House" or "Program Specialist Templates" above.</p>' +
-            '</div>';
+          listEl.innerHTML = '<div class="task-card" style="text-align:center;padding:24px;"><p style="margin:0;font-weight:700;">No items in this category yet</p><p style="margin:4px 0 0;font-size:12.5px;color:var(--text-muted);">Tap "+ Add to This House" or "Program Specialist Templates" above.</p></div>';
           return;
         }
 
@@ -2386,41 +2253,36 @@
           var swatches = state.settings.customSwatches;
 
           return (
-            '<div class="task-card" style="' + bgStyle + '">' +
-              '<div>' +
-                '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">' +
-                  '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-                    (!it.completed ? '<span class="urgency-pill ' + urg.cls + '">' + escapeHtml(urg.label) + '</span>' : '<span class="urgency-pill urgency-calm">Colored In ✓</span>') +
-                    '<span class="house-tag">' + escapeHtml(it.category) + '</span>' +
-                    (it.category === 'Meetings' && it.meetingType ? '<span class="house-tag" style="background:var(--accent-plum-soft);color:var(--accent-plum-dark);">' + escapeHtml(it.meetingType) + '</span>' : '') +
-                    (it.recurrence && it.recurrence !== 'None' ? '<span class="house-tag" style="background:var(--bg-sage);color:var(--accent-sage);">↻ ' + escapeHtml(it.recurrence) + '</span>' : '') +
-                  '</div>' +
-                  '<span style="font-size:12px;font-weight:600;color:var(--text-muted);">' + escapeHtml(formatFriendlyDateTime(it)) + '</span>' +
-                '</div>' +
-                '<h4 class="task-title ' + (it.completed ? 'is-done' : '') + '">' + escapeHtml(it.title) + '</h4>' +
+            '<div class="swipe-item is-task" data-swipe-id="' + escapeHtml(it.id) + '">' +
+              '<div class="swipe-action-bg">' +
+                '<button type="button" class="swipe-edit-trigger" data-edit-id="' + escapeHtml(it.id) + '">✏️<span>Edit</span></button>' +
               '</div>' +
-              (it.notes ? '<p class="task-notes">' + escapeHtml(it.notes) + '</p>' : '') +
-              (it.completed
-                ? '<div class="swatch-bar">' +
-                    '<span style="font-size:12px;font-weight:700;">Color in block:</span>' +
-                    '<div class="swatch-row">' +
-                      swatches.map(function (hex) {
-                        return (
-                          '<button type="button" class="swatch-btn ' + (it.fillColor === hex ? 'is-selected' : '') + '" data-recolor-id="' + escapeHtml(it.id) + '" data-hex="' + escapeHtml(hex) + '" style="background:' + escapeHtml(hex) + ';" title="Color with ' + escapeHtml(hex) + '"></button>'
-                        );
-                      }).join('') +
+              '<div class="swipe-content task-card" style="' + bgStyle + '">' +
+                '<div>' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">' +
+                    '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                      (!it.completed ? '<span class="urgency-pill ' + urg.cls + '">' + escapeHtml(urg.label) + '</span>' : '<span class="urgency-pill urgency-calm">Colored In ✓</span>') +
+                      '<span class="house-tag">' + escapeHtml(it.category) + '</span>' +
+                      (it.category === 'Meetings' && it.meetingType ? '<span class="house-tag" style="background:var(--accent-plum-soft);color:var(--accent-plum-dark);">' + escapeHtml(it.meetingType) + '</span>' : '') +
+                      (it.recurrence && it.recurrence !== 'None' ? '<span class="house-tag" style="background:var(--bg-sage);color:var(--accent-sage);">↻ ' + escapeHtml(it.recurrence) + '</span>' : '') +
                     '</div>' +
-                  '</div>'
-                : '') +
-              '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                '<button type="button" class="btn ' + (it.completed ? '' : 'btn-sage') + '" data-complete-id="' + escapeHtml(it.id) + '" style="min-height:40px;padding:6px 12px;">' +
-                  (it.completed ? 'Reopen' : '✓ Done &amp; Color In') +
-                '</button>' +
-                '<button type="button" class="btn btn-soft-plum" data-edit-id="' + escapeHtml(it.id) + '" style="min-height:40px;padding:6px 12px;">✏️ Edit</button>' +
-                (!it.completed
-                  ? '<button type="button" class="btn" data-ics-id="' + escapeHtml(it.id) + '" style="min-height:40px;padding:6px 12px;">🔔 Remind</button>'
+                    '<span style="font-size:12px;font-weight:600;color:var(--text-muted);">' + escapeHtml(formatFriendlyDateTime(it)) + '</span>' +
+                  '</div>' +
+                  '<h4 class="task-title ' + (it.completed ? 'is-done' : '') + '">' + escapeHtml(it.title) + '</h4>' +
+                '</div>' +
+                (it.notes ? '<p class="task-notes">' + escapeHtml(it.notes) + '</p>' : '') +
+                (it.completed
+                  ? '<div class="swatch-bar"><span style="font-size:12px;font-weight:700;">Color in block:</span><div class="swatch-row">' +
+                      swatches.map(function (hex) {
+                        return '<button type="button" class="swatch-btn ' + (it.fillColor === hex ? 'is-selected' : '') + '" data-recolor-id="' + escapeHtml(it.id) + '" data-hex="' + escapeHtml(hex) + '" style="background:' + escapeHtml(hex) + ';"></button>';
+                      }).join('') +
+                    '</div></div>'
                   : '') +
-                '<button type="button" class="btn btn-danger-soft" data-delete-id="' + escapeHtml(it.id) + '" style="margin-left:auto;min-height:40px;padding:6px 12px;">Delete</button>' +
+                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                  '<button type="button" class="btn ' + (it.completed ? '' : 'btn-sage') + '" data-complete-id="' + escapeHtml(it.id) + '" style="min-height:40px;padding:6px 12px;">' + (it.completed ? 'Reopen' : '✓ Done &amp; Color In') + '</button>' +
+                  (!it.completed ? '<button type="button" class="btn" data-ics-id="' + escapeHtml(it.id) + '" style="min-height:40px;padding:6px 12px;">🔔 Remind</button>' : '') +
+                  '<button type="button" class="btn btn-danger-soft" data-delete-id="' + escapeHtml(it.id) + '" style="margin-left:auto;min-height:40px;padding:6px 12px;">Delete</button>' +
+                '</div>' +
               '</div>' +
             '</div>'
           );
@@ -2429,68 +2291,34 @@
 
       function renderTemplatesGrid() {
         document.getElementById('templatesGrid').innerHTML = CADENCE_TEMPLATES.map(function (tpl, idx) {
-          return (
-            '<button type="button" class="template-btn" data-tpl-index="' + idx + '">' +
-              '<strong style="display:block;font-size:12.5px;color:var(--text-main);">' + escapeHtml(tpl.title) + '</strong>' +
-              '<span style="display:block;font-size:11px;font-weight:700;color:var(--accent-sage);margin-top:2px;">' +
-                escapeHtml(tpl.category) + ' • Repeats ' + escapeHtml(tpl.recurrence) +
-              '</span>' +
-            '</button>'
-          );
+          return '<button type="button" class="template-btn" data-tpl-index="' + idx + '"><strong style="display:block;font-size:12.5px;color:var(--text-main);">' + escapeHtml(tpl.title) + '</strong><span style="display:block;font-size:11px;font-weight:700;color:var(--accent-sage);margin-top:2px;">' + escapeHtml(tpl.category) + ' • Repeats ' + escapeHtml(tpl.recurrence) + '</span></button>';
         }).join('');
       }
 
       function renderRosterModal() {
         var total = state.houses.reduce(function (s, h) { return s + (Number(h.consumers) || 0); }, 0);
         document.getElementById('rosterLiveTotalText').textContent = 'Total Consumers: ' + total + ' across 12 Houses';
-
         document.getElementById('rosterListContainer').innerHTML = state.houses.map(function (h) {
           var chips = h.consumerList.map(function (c, idx) {
-            return (
-              '<div class="consumer-chip">' +
-                '<input type="text" data-r-house="' + escapeHtml(h.id) + '" data-r-cidx="' + idx + '" value="' + escapeHtml(c) + '" aria-label="Consumer name" />' +
-                '<button type="button" class="consumer-chip-del" data-r-del-house="' + escapeHtml(h.id) + '" data-r-del-idx="' + idx + '" aria-label="Remove consumer">×</button>' +
-              '</div>'
-            );
+            return '<div class="consumer-chip"><input type="text" data-r-house="' + escapeHtml(h.id) + '" data-r-cidx="' + idx + '" value="' + escapeHtml(c) + '" aria-label="Consumer name" /><button type="button" class="consumer-chip-del" data-r-del-house="' + escapeHtml(h.id) + '" data-r-del-idx="' + idx + '" aria-label="Remove consumer">×</button></div>';
           }).join('');
-
-          return (
-            '<div class="roster-row">' +
-              '<div class="roster-row-top">' +
-                '<span class="house-tag" style="text-align:center;">' + escapeHtml(h.region) + '</span>' +
-                '<input type="text" class="input" data-roster-name="' + escapeHtml(h.id) + '" value="' + escapeHtml(h.name) + '" aria-label="House name" />' +
-              '</div>' +
-              '<div class="consumer-chips-list">' + (chips || '<span style="font-size:12px;color:var(--text-muted);">No consumers</span>') + '</div>' +
-              '<div class="consumer-add-row">' +
-                '<input type="text" class="input" style="min-height:36px;padding:5px 10px;font-size:12.5px;" data-r-new-input="' + escapeHtml(h.id) + '" placeholder="Add consumer to ' + escapeHtml(h.name) + '..." />' +
-                '<button type="button" class="btn btn-sage" style="min-height:36px;padding:5px 11px;font-size:12px;" data-r-add-btn="' + escapeHtml(h.id) + '">+ Add</button>' +
-              '</div>' +
-            '</div>'
-          );
+          return '<div class="roster-row"><div class="roster-row-top"><span class="house-tag" style="text-align:center;">' + escapeHtml(h.region) + '</span><input type="text" class="input" data-roster-name="' + escapeHtml(h.id) + '" value="' + escapeHtml(h.name) + '" aria-label="House name" /></div><div class="consumer-chips-list">' + (chips || '<span style="font-size:12px;color:var(--text-muted);">No consumers</span>') + '</div><div class="consumer-add-row"><input type="text" class="input" style="min-height:36px;padding:5px 10px;font-size:12.5px;" data-r-new-input="' + escapeHtml(h.id) + '" placeholder="Add consumer to ' + escapeHtml(h.name) + '..." /><button type="button" class="btn btn-sage" style="min-height:36px;padding:5px 11px;font-size:12px;" data-r-add-btn="' + escapeHtml(h.id) + '">+ Add</button></div></div>';
         }).join('');
       }
 
       function renderPaletteModal() {
         document.getElementById('paletteSelect').value = state.settings.paletteKey;
         var swatches = state.settings.customSwatches;
-
         document.getElementById('activeSwatchesPreviewRow').innerHTML = swatches.map(function (hex) {
-          return (
-            '<button type="button" class="swatch-btn ' + (state.settings.activeSwatch === hex ? 'is-selected' : '') + '" data-pick-default-hex="' + escapeHtml(hex) + '" style="background:' + escapeHtml(hex) + ';width:38px;height:38px;"></button>'
-          );
+          return '<button type="button" class="swatch-btn ' + (state.settings.activeSwatch === hex ? 'is-selected' : '') + '" data-pick-default-hex="' + escapeHtml(hex) + '" style="background:' + escapeHtml(hex) + ';width:38px;height:38px;"></button>';
         }).join('');
-
         document.getElementById('customSwatchesEditors').innerHTML = swatches.map(function (hex, idx) {
-          return (
-            '<label style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;cursor:pointer;">' +
-              '<input type="color" data-custom-slot="' + idx + '" value="' + escapeHtml(hex) + '" style="width:48px;height:48px;border:none;border-radius:14px;cursor:pointer;" />' +
-              '<span>Swatch ' + (idx + 1) + '</span>' +
-            '</label>'
-          );
+          return '<label style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;cursor:pointer;"><input type="color" data-custom-slot="' + idx + '" value="' + escapeHtml(hex) + '" style="width:48px;height:48px;border:none;border-radius:14px;cursor:pointer;" /><span>Swatch ' + (idx + 1) + '</span></label>';
         }).join('');
       }
 
       function openHouseDrawer(houseId) {
+        closeAllSwipes();
         state.activeHouseId = houseId;
         state.drawerCategory = 'All';
         document.getElementById('drawerAddForm').style.display = 'none';
@@ -2501,6 +2329,7 @@
       }
 
       function closeHouseDrawer() {
+        closeAllSwipes();
         state.activeHouseId = null;
         document.getElementById('houseDrawerModal').classList.remove('is-open');
         renderAll();
@@ -2509,9 +2338,7 @@
       function matchHouseId(raw) {
         var q = String(raw || '').trim().toLowerCase();
         if (!q) return state.houses[0].id;
-        if (q.indexOf('general') !== -1 || q.indexOf('personal') !== -1 || q.indexOf('1:1') !== -1) {
-          return GENERAL_HOUSE_ID;
-        }
+        if (q.indexOf('general') !== -1 || q.indexOf('personal') !== -1 || q.indexOf('1:1') !== -1) return GENERAL_HOUSE_ID;
         var exact = state.houses.find(function (h) { return h.name.toLowerCase() === q || h.id.toLowerCase() === q; });
         if (exact) return exact.id;
         var partial = state.houses.find(function (h) { return q.indexOf(h.name.toLowerCase()) !== -1 || h.name.toLowerCase().indexOf(q) !== -1; });
@@ -2528,12 +2355,8 @@
 
       function parseAndLoadChatGptText(text) {
         var clean = String(text || '').trim().replace(/^```[a-zA-Z]*\n?/, '').replace(/```$/, '').trim();
-        if (!clean) {
-          showToast('Paste ChatGPT’s reply into the box first.', true);
-          return;
-        }
+        if (!clean) { showToast('Paste ChatGPT’s reply into the box first.', true); return; }
         var added = [];
-
         if (clean.charAt(0) === '[' || clean.charAt(0) === '{') {
           try {
             var obj = JSON.parse(clean);
@@ -2542,22 +2365,15 @@
               var title = String(r.title || r.task || '').trim();
               if (!title) return;
               added.push({
-                id: 'cg-' + Date.now() + '-' + idx,
-                houseId: matchHouseId(r.house || r.houseId || r.location),
-                title: title,
-                category: normalizeCategory(r.category),
-                meetingType: String(r.meetingType || r.type || ''),
-                date: String(r.date || r.due_date || isoDateOffset(0)).slice(0, 10),
-                startTime: String(r.start_time || r.time || '').slice(0, 5),
+                id: 'cg-' + Date.now() + '-' + idx, houseId: matchHouseId(r.house || r.houseId || r.location),
+                title: title, category: normalizeCategory(r.category), meetingType: String(r.meetingType || r.type || ''),
+                date: String(r.date || r.due_date || isoDateOffset(0)).slice(0, 10), startTime: String(r.start_time || r.time || '').slice(0, 5),
                 recurrence: ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'].indexOf(r.recurrence) !== -1 ? r.recurrence : 'None',
-                notes: String(r.notes || '').trim(),
-                completed: false,
-                fillColor: state.settings.activeSwatch
+                notes: String(r.notes || '').trim(), completed: false, fillColor: state.settings.activeSwatch
               });
             });
           } catch (e) {}
         }
-
         if (added.length === 0) {
           var lines = clean.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
           lines.forEach(function (line, idx) {
@@ -2565,44 +2381,24 @@
             var parts = line.split(',').map(function (p) { return p.replace(/^"|"$/g, '').trim(); });
             if (parts.length >= 2) {
               added.push({
-                id: 'cg-' + Date.now() + '-' + idx,
-                houseId: matchHouseId(parts[0]),
-                title: parts[1] || parts[0],
-                category: normalizeCategory(parts[2] || parts[1]),
-                meetingType: '',
-                date: (parts[3] || isoDateOffset(0)).slice(0, 10),
-                startTime: (parts[4] || '').slice(0, 5),
-                recurrence: ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'].indexOf(parts[5]) !== -1 ? parts[5] : 'None',
-                notes: parts.slice(6).join(', '),
-                completed: false,
-                fillColor: state.settings.activeSwatch
+                id: 'cg-' + Date.now() + '-' + idx, houseId: matchHouseId(parts[0]), title: parts[1] || parts[0],
+                category: normalizeCategory(parts[2] || parts[1]), meetingType: '', date: (parts[3] || isoDateOffset(0)).slice(0, 10),
+                startTime: (parts[4] || '').slice(0, 5), recurrence: ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annually'].indexOf(parts[5]) !== -1 ? parts[5] : 'None',
+                notes: parts.slice(6).join(', '), completed: false, fillColor: state.settings.activeSwatch
               });
             } else {
               var bullet = line.replace(/^[-*•\d.)]+\s*/, '');
               if (bullet) {
                 added.push({
-                  id: 'cg-' + Date.now() + '-' + idx,
-                  houseId: matchHouseId(bullet),
-                  title: bullet,
-                  category: normalizeCategory(bullet),
-                  meetingType: '',
-                  date: isoDateOffset(0),
-                  startTime: '',
-                  recurrence: 'None',
-                  notes: '',
-                  completed: false,
-                  fillColor: state.settings.activeSwatch
+                  id: 'cg-' + Date.now() + '-' + idx, houseId: matchHouseId(bullet), title: bullet,
+                  category: normalizeCategory(bullet), meetingType: '', date: isoDateOffset(0), startTime: '',
+                  recurrence: 'None', notes: '', completed: false, fillColor: state.settings.activeSwatch
                 });
               }
             }
           });
         }
-
-        if (added.length === 0) {
-          showToast('Could not parse items from that paste. Try copying the CSV lines from ChatGPT.', true);
-          return;
-        }
-
+        if (added.length === 0) { showToast('Could not parse items from that paste.', true); return; }
         state.items = added.concat(state.items);
         saveState();
         document.getElementById('chatGptPasteInput').value = '';
@@ -2620,22 +2416,13 @@
       }
 
       function bindAllEvents() {
+        initSwipeGestures(document.getElementById('priorityStripBody'));
+        initSwipeGestures(document.getElementById('drawerTasksList'));
+
         var splashBtn = document.getElementById('dismissSplashBtn');
         var splashOverlay = document.getElementById('welcomeSplashOverlay');
-        if (splashBtn) {
-          splashBtn.addEventListener('touchend', function (e) {
-            e.preventDefault();
-            window.__dismissWelcomeSplash(e);
-          }, { passive: false });
-        }
-        if (splashOverlay) {
-          splashOverlay.addEventListener('touchend', function (e) {
-            if (e.target === splashOverlay) {
-              e.preventDefault();
-              window.__dismissWelcomeSplash(e);
-            }
-          }, { passive: false });
-        }
+        if (splashBtn) splashBtn.addEventListener('touchend', function (e) { e.preventDefault(); window.__dismissWelcomeSplash(e); }, { passive: false });
+        if (splashOverlay) splashOverlay.addEventListener('touchend', function (e) { if (e.target === splashOverlay) { e.preventDefault(); window.__dismissWelcomeSplash(e); } }, { passive: false });
 
         document.getElementById('priorityStripToggle').addEventListener('click', function () {
           state.stripCollapsed = !state.stripCollapsed;
@@ -2669,27 +2456,18 @@
         });
 
         document.getElementById('exportAllIcsBtn').addEventListener('click', function () {
-          var upcoming = state.items.filter(function (i) { return !i.completed; });
-          downloadIcsForItems(upcoming, 'all-house-reminders-' + isoDateOffset(0) + '.ics');
+          downloadIcsForItems(state.items.filter(function (i) { return !i.completed; }), 'all-house-reminders-' + isoDateOffset(0) + '.ics');
         });
 
         document.getElementById('toastDismissBtn').addEventListener('click', hideToast);
         document.getElementById('toastUndoBtn').addEventListener('click', function () {
           if (!state.lastUndoSnapshot) return;
-          try {
-            state.items = JSON.parse(state.lastUndoSnapshot);
-            state.lastUndoSnapshot = null;
-            saveState();
-            hideToast();
-            renderAll();
-          } catch (e) {}
+          try { state.items = JSON.parse(state.lastUndoSnapshot); state.lastUndoSnapshot = null; saveState(); hideToast(); renderAll(); } catch (e) {}
         });
 
-        // Edit Item Modal Events
+        // Edit Item Modal
         document.getElementById('closeEditItemModalBtn').addEventListener('click', closeEditItemModal);
-        document.getElementById('editItemModal').addEventListener('click', function (e) {
-          if (e.target.id === 'editItemModal') closeEditItemModal();
-        });
+        document.getElementById('editItemModal').addEventListener('click', function (e) { if (e.target.id === 'editItemModal') closeEditItemModal(); });
         document.getElementById('editCategorySelect').addEventListener('change', function (e) {
           var isMeeting = e.target.value === 'Meetings';
           document.getElementById('editMeetingTypeWrap').style.display = isMeeting ? 'flex' : 'none';
@@ -2697,47 +2475,28 @@
         });
         document.getElementById('editMeetingTypeSelect').addEventListener('change', function (e) {
           var row = document.getElementById('editNewMeetingTypeRow');
-          if (e.target.value === CUSTOM_TYPE_SENTINEL) {
-            row.style.display = 'flex';
-            document.getElementById('editNewMeetingTypeInput').focus();
-          } else {
-            row.style.display = 'none';
-          }
+          if (e.target.value === CUSTOM_TYPE_SENTINEL) { row.style.display = 'flex'; document.getElementById('editNewMeetingTypeInput').focus(); }
+          else row.style.display = 'none';
         });
         document.getElementById('editSaveMeetingTypeBtn').addEventListener('click', function () {
-          addCustomMeetingType(
-            document.getElementById('editNewMeetingTypeInput').value,
-            document.getElementById('editMeetingTypeSelect'),
-            document.getElementById('editNewMeetingTypeRow'),
-            document.getElementById('editNewMeetingTypeInput')
-          );
+          addCustomMeetingType(document.getElementById('editNewMeetingTypeInput').value, document.getElementById('editMeetingTypeSelect'), document.getElementById('editNewMeetingTypeRow'), document.getElementById('editNewMeetingTypeInput'));
         });
         document.getElementById('editItemForm').addEventListener('submit', function (e) {
           e.preventDefault();
           var id = document.getElementById('editItemId').value;
           var idx = state.items.findIndex(function (x) { return x.id === id; });
           if (idx === -1) return;
-
           var title = document.getElementById('editTitleInput').value.trim();
           if (!title) return;
-
           state.lastUndoSnapshot = JSON.stringify(state.items);
-
           var cat = document.getElementById('editCategorySelect').value;
           var rawMType = document.getElementById('editMeetingTypeSelect').value;
           var mType = (cat === 'Meetings' && rawMType !== CUSTOM_TYPE_SENTINEL) ? rawMType : '';
-
           state.items[idx] = Object.assign({}, state.items[idx], {
-            title: title,
-            houseId: document.getElementById('editHouseSelect').value,
-            category: cat,
-            meetingType: mType,
-            recurrence: document.getElementById('editRecurrenceSelect').value,
-            date: document.getElementById('editDateInput').value || '',
-            startTime: document.getElementById('editTimeInput').value || '',
-            notes: document.getElementById('editNotesInput').value.trim()
+            title: title, houseId: document.getElementById('editHouseSelect').value, category: cat, meetingType: mType,
+            recurrence: document.getElementById('editRecurrenceSelect').value, date: document.getElementById('editDateInput').value || '',
+            startTime: document.getElementById('editTimeInput').value || '', notes: document.getElementById('editNotesInput').value.trim()
           });
-
           saveState();
           closeEditItemModal();
           renderAll();
@@ -2746,106 +2505,60 @@
 
         // House Drawer Events
         document.getElementById('closeHouseDrawerBtn').addEventListener('click', closeHouseDrawer);
-        document.getElementById('houseDrawerModal').addEventListener('click', function (e) {
-          if (e.target.id === 'houseDrawerModal') closeHouseDrawer();
-        });
-
+        document.getElementById('houseDrawerModal').addEventListener('click', function (e) { if (e.target.id === 'houseDrawerModal') closeHouseDrawer(); });
         document.getElementById('drawerHouseNameInput').addEventListener('change', function (e) {
           var h = state.houses.find(function (x) { return x.id === state.activeHouseId; });
-          var val = e.target.value.trim();
-          if (h && val) {
-            h.name = val;
-            saveState();
-            renderAll();
-          }
+          if (h && e.target.value.trim()) { h.name = e.target.value.trim(); saveState(); renderAll(); }
         });
-
-        // Inline Consumer Editing inside House Drawer
         document.getElementById('drawerConsumersList').addEventListener('change', function (e) {
           var idxAttr = e.target.getAttribute('data-drawer-consumer-idx');
           if (idxAttr == null) return;
           var h = state.houses.find(function (x) { return x.id === state.activeHouseId; });
           if (!h) return;
-          var list = h.consumerList.slice();
-          list[Number(idxAttr)] = e.target.value.trim();
-          syncHouseConsumers(h, list);
-          saveState();
-          renderAll();
+          var list = h.consumerList.slice(); list[Number(idxAttr)] = e.target.value.trim();
+          syncHouseConsumers(h, list); saveState(); renderAll();
         });
-
         document.getElementById('drawerConsumersList').addEventListener('click', function (e) {
           var delBtn = e.target.closest('button[data-drawer-del-consumer]');
           if (!delBtn) return;
           var h = state.houses.find(function (x) { return x.id === state.activeHouseId; });
           if (!h) return;
-          var idx = Number(delBtn.getAttribute('data-drawer-del-consumer'));
-          var list = h.consumerList.slice();
-          list.splice(idx, 1);
-          syncHouseConsumers(h, list);
-          saveState();
-          renderAll();
+          var list = h.consumerList.slice(); list.splice(Number(delBtn.getAttribute('data-drawer-del-consumer')), 1);
+          syncHouseConsumers(h, list); saveState(); renderAll();
         });
-
         document.getElementById('drawerAddConsumerBtn').addEventListener('click', function () {
           var input = document.getElementById('drawerNewConsumerInput');
-          var val = input.value.trim();
-          if (!val) return;
+          if (!input.value.trim()) return;
           var h = state.houses.find(function (x) { return x.id === state.activeHouseId; });
           if (!h) return;
-          var list = h.consumerList.slice();
-          list.push(val);
-          syncHouseConsumers(h, list);
-          input.value = '';
-          saveState();
-          renderAll();
+          var list = h.consumerList.slice(); list.push(input.value.trim());
+          syncHouseConsumers(h, list); input.value = ''; saveState(); renderAll();
         });
-
         document.getElementById('drawerNewConsumerInput').addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            document.getElementById('drawerAddConsumerBtn').click();
-          }
+          if (e.key === 'Enter') { e.preventDefault(); document.getElementById('drawerAddConsumerBtn').click(); }
         });
-
-        // Drawer Category -> Toggle Meeting Type picker
         document.getElementById('dCategory').addEventListener('change', function (e) {
           var isMeeting = e.target.value === 'Meetings';
           document.getElementById('dMeetingTypeWrap').style.display = isMeeting ? 'flex' : 'none';
           if (isMeeting) populateMeetingTypeSelect(document.getElementById('dMeetingType'));
         });
-
         document.getElementById('dMeetingType').addEventListener('change', function (e) {
           var row = document.getElementById('dNewMeetingTypeRow');
-          if (e.target.value === CUSTOM_TYPE_SENTINEL) {
-            row.style.display = 'flex';
-            document.getElementById('dNewMeetingTypeInput').focus();
-          } else {
-            row.style.display = 'none';
-          }
+          if (e.target.value === CUSTOM_TYPE_SENTINEL) { row.style.display = 'flex'; document.getElementById('dNewMeetingTypeInput').focus(); }
+          else row.style.display = 'none';
         });
-
         document.getElementById('dSaveMeetingTypeBtn').addEventListener('click', function () {
-          addCustomMeetingType(
-            document.getElementById('dNewMeetingTypeInput').value,
-            document.getElementById('dMeetingType'),
-            document.getElementById('dNewMeetingTypeRow'),
-            document.getElementById('dNewMeetingTypeInput')
-          );
+          addCustomMeetingType(document.getElementById('dNewMeetingTypeInput').value, document.getElementById('dMeetingType'), document.getElementById('dNewMeetingTypeRow'), document.getElementById('dNewMeetingTypeInput'));
         });
-
         document.getElementById('drawerQuickAddToggleBtn').addEventListener('click', function () {
           document.getElementById('drawerTemplatesBox').style.display = 'none';
           var form = document.getElementById('drawerAddForm');
           form.style.display = form.style.display === 'none' ? 'block' : 'none';
           document.getElementById('dDate').value = isoDateOffset(0);
           populateMeetingTypeSelect(document.getElementById('dMeetingType'));
-          document.getElementById('dMeetingTypeWrap').style.display =
-            document.getElementById('dCategory').value === 'Meetings' ? 'flex' : 'none';
+          document.getElementById('dMeetingTypeWrap').style.display = document.getElementById('dCategory').value === 'Meetings' ? 'flex' : 'none';
         });
-        document.getElementById('drawerCancelAddBtn').addEventListener('click', function () {
-          document.getElementById('drawerAddForm').style.display = 'none';
-        });
-
+        document.getElementById('drawerCancelAddBtn').addEventListener('click', function () { document.getElementById('drawerAddForm').style.display = 'none'; });
         document.getElementById('drawerAddForm').addEventListener('submit', function (e) {
           e.preventDefault();
           var title = document.getElementById('dTitle').value.trim();
@@ -2853,76 +2566,47 @@
           var cat = document.getElementById('dCategory').value;
           var rawMType = document.getElementById('dMeetingType').value;
           var mType = (cat === 'Meetings' && rawMType !== CUSTOM_TYPE_SENTINEL) ? rawMType : '';
-
           state.items.unshift({
-            id: 'item-' + Date.now(),
-            houseId: state.activeHouseId,
-            title: title,
-            category: cat,
-            meetingType: mType,
-            recurrence: document.getElementById('dRecurrence').value,
-            date: document.getElementById('dDate').value || isoDateOffset(0),
-            startTime: document.getElementById('dTime').value || '',
-            notes: document.getElementById('dNotes').value.trim(),
-            completed: false,
-            fillColor: state.settings.activeSwatch
+            id: 'item-' + Date.now(), houseId: state.activeHouseId, title: title, category: cat, meetingType: mType,
+            recurrence: document.getElementById('dRecurrence').value, date: document.getElementById('dDate').value || isoDateOffset(0),
+            startTime: document.getElementById('dTime').value || '', notes: document.getElementById('dNotes').value.trim(),
+            completed: false, fillColor: state.settings.activeSwatch
           });
-          e.target.reset();
-          e.target.style.display = 'none';
+          e.target.reset(); e.target.style.display = 'none';
           document.getElementById('dMeetingTypeWrap').style.display = 'none';
           document.getElementById('dNewMeetingTypeRow').style.display = 'none';
-          saveState();
-          renderAll();
+          saveState(); renderAll();
         });
-
         document.getElementById('drawerTemplatesToggleBtn').addEventListener('click', function () {
           document.getElementById('drawerAddForm').style.display = 'none';
           var box = document.getElementById('drawerTemplatesBox');
           box.style.display = box.style.display === 'none' ? 'block' : 'none';
         });
-        document.getElementById('closeTemplatesBoxBtn').addEventListener('click', function () {
-          document.getElementById('drawerTemplatesBox').style.display = 'none';
-        });
-
+        document.getElementById('closeTemplatesBoxBtn').addEventListener('click', function () { document.getElementById('drawerTemplatesBox').style.display = 'none'; });
         document.getElementById('templatesGrid').addEventListener('click', function (e) {
           var btn = e.target.closest('button[data-tpl-index]');
           if (!btn || !state.activeHouseId) return;
           var tpl = CADENCE_TEMPLATES[Number(btn.getAttribute('data-tpl-index'))];
           if (!tpl) return;
           state.items.unshift({
-            id: 'tpl-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-            houseId: state.activeHouseId,
-            title: tpl.title,
-            category: tpl.category,
-            meetingType: tpl.category === 'Meetings' ? 'General' : '',
-            date: isoDateOffset(0),
-            startTime: '',
-            recurrence: tpl.recurrence,
-            notes: tpl.notes,
-            completed: false,
-            fillColor: state.settings.activeSwatch
+            id: 'tpl-' + Date.now() + '-' + Math.floor(Math.random() * 1000), houseId: state.activeHouseId,
+            title: tpl.title, category: tpl.category, meetingType: tpl.category === 'Meetings' ? 'General' : '',
+            date: isoDateOffset(0), startTime: '', recurrence: tpl.recurrence, notes: tpl.notes,
+            completed: false, fillColor: state.settings.activeSwatch
           });
-          saveState();
-          renderAll();
-          showToast('Added "' + tpl.title + '" (' + tpl.recurrence + ').');
+          saveState(); renderAll(); showToast('Added "' + tpl.title + '" (' + tpl.recurrence + ').');
         });
-
         document.getElementById('drawerCategoryPills').addEventListener('click', function (e) {
           var btn = e.target.closest('button[data-dcat]');
           if (!btn) return;
           state.drawerCategory = btn.getAttribute('data-dcat');
           renderHouseDrawer();
         });
-
         document.getElementById('drawerTasksList').addEventListener('click', function (e) {
           var swatch = e.target.closest('button[data-recolor-id]');
           if (swatch) {
             var it = state.items.find(function (x) { return x.id === swatch.getAttribute('data-recolor-id'); });
-            if (it) {
-              it.fillColor = swatch.getAttribute('data-hex');
-              saveState();
-              renderHouseDrawer();
-            }
+            if (it) { it.fillColor = swatch.getAttribute('data-hex'); saveState(); renderHouseDrawer(); }
             return;
           }
           var editBtn = e.target.closest('button[data-edit-id]');
@@ -2939,60 +2623,37 @@
           if (del) {
             state.lastUndoSnapshot = JSON.stringify(state.items);
             state.items = state.items.filter(function (x) { return x.id !== del.getAttribute('data-delete-id'); });
-            saveState();
-            renderAll();
-            showToast('Item removed.', false, true);
+            saveState(); renderAll(); showToast('Item removed.', false, true);
           }
         });
 
         // Floating Quick-Add (+) FAB Modal
         document.getElementById('fabQuickAddBtn').addEventListener('click', function () {
           var sel = document.getElementById('fabHouseSelect');
-          sel.innerHTML =
-            '<option value="' + GENERAL_HOUSE_ID + '">No Specific House (General / Personal)</option>' +
-            state.houses.map(function (h) {
-              return '<option value="' + escapeHtml(h.id) + '">' + escapeHtml(h.name + ' (' + h.region + ')') + '</option>';
-            }).join('');
+          sel.innerHTML = '<option value="' + GENERAL_HOUSE_ID + '">No Specific House (General / Personal)</option>' +
+            state.houses.map(function (h) { return '<option value="' + escapeHtml(h.id) + '">' + escapeHtml(h.name + ' (' + h.region + ')') + '</option>'; }).join('');
           document.getElementById('fabDateInput').value = isoDateOffset(0);
           populateMeetingTypeSelect(document.getElementById('fabMeetingTypeSelect'));
-          document.getElementById('fabMeetingTypeWrap').style.display =
-            document.getElementById('fabCategorySelect').value === 'Meetings' ? 'flex' : 'none';
+          document.getElementById('fabMeetingTypeWrap').style.display = document.getElementById('fabCategorySelect').value === 'Meetings' ? 'flex' : 'none';
           document.getElementById('fabNewMeetingTypeRow').style.display = 'none';
           document.getElementById('fabModal').classList.add('is-open');
           document.getElementById('fabTitleInput').focus();
         });
-
         document.getElementById('fabCategorySelect').addEventListener('change', function (e) {
           var isMeeting = e.target.value === 'Meetings';
           document.getElementById('fabMeetingTypeWrap').style.display = isMeeting ? 'flex' : 'none';
           if (isMeeting) populateMeetingTypeSelect(document.getElementById('fabMeetingTypeSelect'));
         });
-
         document.getElementById('fabMeetingTypeSelect').addEventListener('change', function (e) {
           var row = document.getElementById('fabNewMeetingTypeRow');
-          if (e.target.value === CUSTOM_TYPE_SENTINEL) {
-            row.style.display = 'flex';
-            document.getElementById('fabNewMeetingTypeInput').focus();
-          } else {
-            row.style.display = 'none';
-          }
+          if (e.target.value === CUSTOM_TYPE_SENTINEL) { row.style.display = 'flex'; document.getElementById('fabNewMeetingTypeInput').focus(); }
+          else row.style.display = 'none';
         });
-
         document.getElementById('fabSaveMeetingTypeBtn').addEventListener('click', function () {
-          addCustomMeetingType(
-            document.getElementById('fabNewMeetingTypeInput').value,
-            document.getElementById('fabMeetingTypeSelect'),
-            document.getElementById('fabNewMeetingTypeRow'),
-            document.getElementById('fabNewMeetingTypeInput')
-          );
+          addCustomMeetingType(document.getElementById('fabNewMeetingTypeInput').value, document.getElementById('fabMeetingTypeSelect'), document.getElementById('fabNewMeetingTypeRow'), document.getElementById('fabNewMeetingTypeInput'));
         });
-
-        document.getElementById('closeFabModalBtn').addEventListener('click', function () {
-          document.getElementById('fabModal').classList.remove('is-open');
-        });
-        document.getElementById('fabModal').addEventListener('click', function (e) {
-          if (e.target.id === 'fabModal') document.getElementById('fabModal').classList.remove('is-open');
-        });
+        document.getElementById('closeFabModalBtn').addEventListener('click', function () { document.getElementById('fabModal').classList.remove('is-open'); });
+        document.getElementById('fabModal').addEventListener('click', function (e) { if (e.target.id === 'fabModal') document.getElementById('fabModal').classList.remove('is-open'); });
         document.getElementById('fabQuickForm').addEventListener('submit', function (e) {
           e.preventDefault();
           var title = document.getElementById('fabTitleInput').value.trim();
@@ -3002,115 +2663,49 @@
           var cat = document.getElementById('fabCategorySelect').value;
           var rawMType = document.getElementById('fabMeetingTypeSelect').value;
           var mType = (cat === 'Meetings' && rawMType !== CUSTOM_TYPE_SENTINEL) ? rawMType : '';
-
           state.items.unshift({
-            id: 'fab-' + Date.now(),
-            houseId: houseId,
-            title: title,
-            category: cat,
-            meetingType: mType,
-            recurrence: document.getElementById('fabRecurrenceSelect').value,
-            date: document.getElementById('fabDateInput').value || isoDateOffset(0),
-            startTime: document.getElementById('fabTimeInput').value || '',
-            notes: '',
-            completed: false,
-            fillColor: state.settings.activeSwatch
+            id: 'fab-' + Date.now(), houseId: houseId, title: title, category: cat, meetingType: mType,
+            recurrence: document.getElementById('fabRecurrenceSelect').value, date: document.getElementById('fabDateInput').value || isoDateOffset(0),
+            startTime: document.getElementById('fabTimeInput').value || '', notes: '', completed: false, fillColor: state.settings.activeSwatch
           });
           e.target.reset();
           document.getElementById('fabMeetingTypeWrap').style.display = 'none';
           document.getElementById('fabNewMeetingTypeRow').style.display = 'none';
           document.getElementById('fabModal').classList.remove('is-open');
-          saveState();
-          renderAll();
+          saveState(); renderAll();
           showToast('Added to ' + (house ? house.name : (mType ? mType + ' Meetings' : 'Today’s Focus')) + '!');
         });
 
-        // Quick Paste from ChatGPT Modal
-        document.getElementById('openChatGptModalBtn').addEventListener('click', function () {
-          document.getElementById('chatGptModal').classList.add('is-open');
-        });
-        document.getElementById('closeChatGptModalBtn').addEventListener('click', function () {
-          document.getElementById('chatGptModal').classList.remove('is-open');
-        });
-        document.getElementById('chatGptModal').addEventListener('click', function (e) {
-          if (e.target.id === 'chatGptModal') document.getElementById('chatGptModal').classList.remove('is-open');
-        });
-
+        // ChatGPT Modal
+        document.getElementById('openChatGptModalBtn').addEventListener('click', function () { document.getElementById('chatGptModal').classList.add('is-open'); });
+        document.getElementById('closeChatGptModalBtn').addEventListener('click', function () { document.getElementById('chatGptModal').classList.remove('is-open'); });
+        document.getElementById('chatGptModal').addEventListener('click', function (e) { if (e.target.id === 'chatGptModal') document.getElementById('chatGptModal').classList.remove('is-open'); });
         document.getElementById('copyPromptBtn').addEventListener('click', function () {
-          var prompt =
-            'Extract all appointments, meetings, inspections, and due dates from this Outlook screenshot into CSV lines with columns: House,Title,Category,Date(YYYY-MM-DD),StartTime(HH:MM),Recurrence(None/Daily/Weekly/Monthly/Quarterly/Annually),Notes. Match house names to Lehigh 1-7 or Kutztown 1-5 when mentioned.';
-          var ta = document.createElement('textarea');
-          ta.value = prompt;
-          document.body.appendChild(ta);
-          ta.select();
-          try {
-            document.execCommand('copy');
-            showToast('ChatGPT screenshot prompt copied! Upload your Outlook screenshot in ChatGPT and paste the reply.');
-          } catch (e) {
-            showToast('Prompt ready—upload your screenshot into ChatGPT.');
-          }
+          var prompt = 'Extract all appointments, meetings, inspections, and due dates from this Outlook screenshot into CSV lines with columns: House,Title,Category,Date(YYYY-MM-DD),StartTime(HH:MM),Recurrence(None/Daily/Weekly/Monthly/Quarterly/Annually),Notes. Match house names to Lehigh 1-7 or Kutztown 1-5 when mentioned.';
+          var ta = document.createElement('textarea'); ta.value = prompt; document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); showToast('ChatGPT screenshot prompt copied!'); } catch (e) { showToast('Prompt ready—upload your screenshot into ChatGPT.'); }
           document.body.removeChild(ta);
         });
+        document.getElementById('loadChatGptBtn').addEventListener('click', function () { parseAndLoadChatGptText(document.getElementById('chatGptPasteInput').value); });
 
-        document.getElementById('loadChatGptBtn').addEventListener('click', function () {
-          parseAndLoadChatGptText(document.getElementById('chatGptPasteInput').value);
-        });
-
-        // House Roster & Consumers Modal
-        document.getElementById('openRosterModalBtn').addEventListener('click', function () {
-          renderRosterModal();
-          document.getElementById('rosterModal').classList.add('is-open');
-        });
-        document.getElementById('closeRosterModalBtn').addEventListener('click', function () {
-          document.getElementById('rosterModal').classList.remove('is-open');
-          saveState();
-          renderAll();
-        });
-        document.getElementById('rosterModal').addEventListener('click', function (e) {
-          if (e.target.id === 'rosterModal') {
-            document.getElementById('rosterModal').classList.remove('is-open');
-            saveState();
-            renderAll();
-          }
-        });
-
+        // Roster Modal
+        document.getElementById('openRosterModalBtn').addEventListener('click', function () { renderRosterModal(); document.getElementById('rosterModal').classList.add('is-open'); });
+        document.getElementById('closeRosterModalBtn').addEventListener('click', function () { document.getElementById('rosterModal').classList.remove('is-open'); saveState(); renderAll(); });
+        document.getElementById('rosterModal').addEventListener('click', function (e) { if (e.target.id === 'rosterModal') { document.getElementById('rosterModal').classList.remove('is-open'); saveState(); renderAll(); } });
         document.getElementById('rosterListContainer').addEventListener('change', function (e) {
           var nameId = e.target.getAttribute('data-roster-name');
-          if (nameId) {
-            var h1 = state.houses.find(function (x) { return x.id === nameId; });
-            if (h1 && e.target.value.trim()) {
-              h1.name = e.target.value.trim();
-              saveState();
-            }
-            return;
-          }
-          var rHouse = e.target.getAttribute('data-r-house');
-          var rIdx = e.target.getAttribute('data-r-cidx');
+          if (nameId) { var h1 = state.houses.find(function (x) { return x.id === nameId; }); if (h1 && e.target.value.trim()) { h1.name = e.target.value.trim(); saveState(); } return; }
+          var rHouse = e.target.getAttribute('data-r-house'), rIdx = e.target.getAttribute('data-r-cidx');
           if (rHouse && rIdx != null) {
             var h2 = state.houses.find(function (x) { return x.id === rHouse; });
-            if (h2) {
-              var list = h2.consumerList.slice();
-              list[Number(rIdx)] = e.target.value.trim();
-              syncHouseConsumers(h2, list);
-              saveState();
-              renderRosterModal();
-              renderAll();
-            }
+            if (h2) { var list = h2.consumerList.slice(); list[Number(rIdx)] = e.target.value.trim(); syncHouseConsumers(h2, list); saveState(); renderRosterModal(); renderAll(); }
           }
         });
-
         document.getElementById('rosterListContainer').addEventListener('click', function (e) {
           var delBtn = e.target.closest('button[data-r-del-house]');
           if (delBtn) {
             var h = state.houses.find(function (x) { return x.id === delBtn.getAttribute('data-r-del-house'); });
-            if (h) {
-              var list = h.consumerList.slice();
-              list.splice(Number(delBtn.getAttribute('data-r-del-idx')), 1);
-              syncHouseConsumers(h, list);
-              saveState();
-              renderRosterModal();
-              renderAll();
-            }
+            if (h) { var list = h.consumerList.slice(); list.splice(Number(delBtn.getAttribute('data-r-del-idx')), 1); syncHouseConsumers(h, list); saveState(); renderRosterModal(); renderAll(); }
             return;
           }
           var addBtn = e.target.closest('button[data-r-add-btn]');
@@ -3118,49 +2713,26 @@
             var hId = addBtn.getAttribute('data-r-add-btn');
             var h2 = state.houses.find(function (x) { return x.id === hId; });
             var inp = document.querySelector('input[data-r-new-input="' + hId + '"]');
-            if (h2 && inp && inp.value.trim()) {
-              var list2 = h2.consumerList.slice();
-              list2.push(inp.value.trim());
-              syncHouseConsumers(h2, list2);
-              saveState();
-              renderRosterModal();
-              renderAll();
-            }
+            if (h2 && inp && inp.value.trim()) { var list2 = h2.consumerList.slice(); list2.push(inp.value.trim()); syncHouseConsumers(h2, list2); saveState(); renderRosterModal(); renderAll(); }
           }
         });
 
-        // Seasonal & Custom Swatches Modal
-        document.getElementById('openPaletteModalBtn').addEventListener('click', function () {
-          renderPaletteModal();
-          document.getElementById('paletteModal').classList.add('is-open');
-        });
-        document.getElementById('closePaletteModalBtn').addEventListener('click', function () {
-          document.getElementById('paletteModal').classList.remove('is-open');
-        });
-        document.getElementById('paletteModal').addEventListener('click', function (e) {
-          if (e.target.id === 'paletteModal') document.getElementById('paletteModal').classList.remove('is-open');
-        });
-        document.getElementById('paletteSelect').addEventListener('change', function (e) {
-          state.settings.paletteKey = e.target.value;
-          saveState();
-          applyThemeVariables();
-        });
+        // Palette Modal
+        document.getElementById('openPaletteModalBtn').addEventListener('click', function () { renderPaletteModal(); document.getElementById('paletteModal').classList.add('is-open'); });
+        document.getElementById('closePaletteModalBtn').addEventListener('click', function () { document.getElementById('paletteModal').classList.remove('is-open'); });
+        document.getElementById('paletteModal').addEventListener('click', function (e) { if (e.target.id === 'paletteModal') document.getElementById('paletteModal').classList.remove('is-open'); });
+        document.getElementById('paletteSelect').addEventListener('change', function (e) { state.settings.paletteKey = e.target.value; saveState(); applyThemeVariables(); });
         document.getElementById('activeSwatchesPreviewRow').addEventListener('click', function (e) {
           var btn = e.target.closest('button[data-pick-default-hex]');
           if (!btn) return;
-          state.settings.activeSwatch = btn.getAttribute('data-pick-default-hex');
-          saveState();
-          applyThemeVariables();
-          renderPaletteModal();
+          state.settings.activeSwatch = btn.getAttribute('data-pick-default-hex'); saveState(); applyThemeVariables(); renderPaletteModal();
         });
         document.getElementById('customSwatchesEditors').addEventListener('change', function (e) {
           var slot = e.target.getAttribute('data-custom-slot');
           if (slot == null) return;
           state.settings.customSwatches[Number(slot)] = e.target.value;
           state.settings.activeSwatch = e.target.value;
-          saveState();
-          applyThemeVariables();
-          renderPaletteModal();
+          saveState(); applyThemeVariables(); renderPaletteModal();
           if (state.activeHouseId) renderHouseDrawer();
         });
 
@@ -3168,8 +2740,7 @@
         document.getElementById('clearDemoBtn').addEventListener('click', function () {
           state.lastUndoSnapshot = JSON.stringify(state.items);
           state.items = state.items.filter(function (i) { return String(i.id).indexOf('demo-') !== 0; });
-          saveState();
-          renderAll();
+          saveState(); renderAll();
           showToast('Demo items cleared! Your 12 house bubbles are ready.', false, true);
         });
       }
@@ -3185,11 +2756,8 @@
         window.__showWelcomeSplash();
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-      } else {
-        init();
-      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
     })();
   </script>
 </body>
