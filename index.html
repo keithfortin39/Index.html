@@ -335,7 +335,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      shrink: 0;
+      flex-shrink: 0;
     }
 
     .btn-mini {
@@ -835,6 +835,67 @@
       border-bottom-color: var(--accent-plum);
     }
 
+    /* Inline Consumer Editor inside House Drawer */
+    .consumer-editor-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .consumer-chips-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .consumer-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-sage);
+      border: 1px solid var(--border-sage);
+      border-radius: var(--radius-pill);
+      padding: 4px 6px 4px 10px;
+    }
+
+    .consumer-chip input {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent-sage);
+      width: 68px;
+      min-width: 44px;
+      outline: none;
+    }
+
+    .consumer-chip-del {
+      border: none;
+      background: rgba(29, 122, 79, 0.14);
+      color: var(--accent-sage);
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .consumer-add-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
     /* Task Cards inside House Drawer */
     .task-card {
       background: var(--bg-card);
@@ -924,26 +985,20 @@
     }
 
     .roster-row {
-      display: grid;
-      grid-template-columns: 84px 1fr 78px 1fr;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      align-items: center;
       background: var(--bg-card);
-      padding: 8px 10px;
-      border-radius: 14px;
+      padding: 12px;
+      border-radius: 16px;
       border: 1px solid var(--border-soft);
     }
 
-    @media (max-width: 520px) {
-      .roster-row {
-        grid-template-columns: 1fr 72px;
-      }
-      .roster-region-tag {
-        grid-column: 1 / -1;
-      }
-      .roster-initials {
-        grid-column: 1 / -1;
-      }
+    .roster-row-top {
+      display: grid;
+      grid-template-columns: 84px 1fr;
+      gap: 8px;
+      align-items: center;
     }
 
     .app-footer {
@@ -1016,7 +1071,7 @@
         </button>
 
         <button id="openRosterModalBtn" type="button" class="btn btn-soft-plum">
-          House Roster &amp; Names
+          House Roster &amp; Consumers
         </button>
 
         <button id="openPaletteModalBtn" type="button" class="btn">
@@ -1068,7 +1123,7 @@
         <button type="button" data-region="Kutztown" class="btn">Kutztown (5)</button>
       </div>
       <span style="font-size:12px;font-weight:600;color:var(--text-muted);">
-        Tap any house bubble to inspect, schedule, or color in completed tasks
+        Tap any house bubble to edit consumers, schedule, or color in completed tasks
       </span>
     </div>
 
@@ -1119,13 +1174,25 @@
             <span id="drawerConsumerPill" class="badge-count" style="background:var(--bg-sage);color:var(--accent-sage);">2 Consumers</span>
           </div>
           <input id="drawerHouseNameInput" type="text" class="inline-name-input" aria-label="Rename house" />
-          <div id="drawerInitialsText" style="font-size:12px;color:var(--text-muted);margin-top:4px;"></div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">Tap house name to rename</div>
         </div>
 
         <button id="closeHouseDrawerBtn" type="button" class="btn btn-soft-plum">Done</button>
       </div>
 
       <div class="modal-body">
+        <!-- Editable Consumers Section -->
+        <div class="consumer-editor-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="field-label" style="margin:0;">Consumers in This House (Tap to Edit)</span>
+          </div>
+          <div id="drawerConsumersList" class="consumer-chips-list"></div>
+          <div class="consumer-add-row">
+            <input id="drawerNewConsumerInput" type="text" class="input" style="min-height:38px;padding:6px 10px;font-size:13px;" placeholder="Add consumer initials / name (e.g. J.D.)" />
+            <button id="drawerAddConsumerBtn" type="button" class="btn btn-sage" style="min-height:38px;padding:6px 12px;font-size:12.5px;">+ Add</button>
+          </div>
+        </div>
+
         <!-- Drawer Action Buttons -->
         <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <button id="drawerQuickAddToggleBtn" type="button" class="btn btn-plum">+ Add to This House</button>
@@ -1303,15 +1370,15 @@
   </div>
 
   <!-- =======================================================================
-       MODAL D: HOUSE ROSTER & NAMES (12 HOUSES / 24 CONSUMERS)
+       MODAL D: HOUSE ROSTER & CONSUMERS (12 HOUSES)
        ======================================================================= -->
-  <div id="rosterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="House Roster and Names">
+  <div id="rosterModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="House Roster and Consumers">
     <div class="modal-sheet">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title">House Roster &amp; Names</h3>
+          <h3 class="modal-title">House Roster &amp; Consumers</h3>
           <p id="rosterLiveTotalText" style="margin:2px 0 0;font-size:12px;font-weight:700;color:var(--accent-sage);">
-            Total Consumers: 24 / 24 across 12 Houses
+            Total Consumers: 24 across 12 Houses
           </p>
         </div>
         <button id="closeRosterModalBtn" type="button" class="btn btn-plum">Save &amp; Close</button>
@@ -1319,9 +1386,9 @@
 
       <div class="modal-body">
         <p style="margin:0;font-size:12.5px;color:var(--text-muted);">
-          Customize your 7 Lehigh and 5 Kutztown home names, consumer counts, and consumer initials/ISP months. Changes update across all bubbles and tasks automatically.
+          Edit house names or tap any consumer chip to rename it. Use <strong>+ Add</strong> or <strong>×</strong> to add/remove consumers—counts update automatically and save on your device.
         </p>
-        <div id="rosterListContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <div id="rosterListContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
       </div>
     </div>
   </div>
@@ -1484,9 +1551,6 @@
         'Another house detail smoothly taken care of!'
       ];
 
-      /* =======================================================================
-         PROGRAM SPECIALIST CADENCE TEMPLATES (From Job Duties Document)
-         ======================================================================= */
       var CADENCE_TEMPLATES = [
         {
           title: 'EIM Entry & SC Contact (24h / 72h Med Error & Restraint)',
@@ -1593,7 +1657,31 @@
         return base.getFullYear() + '-' + pad(base.getMonth() + 1) + '-' + pad(base.getDate());
       }
 
-      // 12 Houses (7 Lehigh, 5 Kutztown) summing to 24 consumers (uneven split)
+      /* Normalize house so consumerList array is always in sync with initials & consumers count */
+      function normalizeHouse(h) {
+        var list = [];
+        if (Array.isArray(h.consumerList)) {
+          list = h.consumerList.map(function (c) { return String(c || '').trim(); }).filter(Boolean);
+        } else if (h.initials) {
+          list = String(h.initials)
+            .split(',')
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean);
+        }
+        return Object.assign({}, h, {
+          consumerList: list,
+          consumers: list.length,
+          initials: list.join(', ')
+        });
+      }
+
+      function syncHouseConsumers(house, newList) {
+        var clean = newList.map(function (c) { return String(c || '').trim(); }).filter(Boolean);
+        house.consumerList = clean;
+        house.consumers = clean.length;
+        house.initials = clean.join(', ');
+      }
+
       function getDefaultHouses() {
         return [
           { id: 'lehigh-1', name: 'Lehigh 1', region: 'Lehigh', consumers: 3, initials: 'A.M., B.R., C.T.' },
@@ -1608,7 +1696,7 @@
           { id: 'kutztown-3', name: 'Kutztown 3', region: 'Kutztown', consumers: 2, initials: 'W.E., Y.Z.' },
           { id: 'kutztown-4', name: 'Kutztown 4', region: 'Kutztown', consumers: 2, initials: 'B.C., K.L.' },
           { id: 'kutztown-5', name: 'Kutztown 5', region: 'Kutztown', consumers: 2, initials: 'N.R., S.P.' }
-        ];
+        ].map(normalizeHouse);
       }
 
       function getDefaultItems() {
@@ -1702,8 +1790,11 @@
             return { houses: getDefaultHouses(), items: getDefaultItems(), settings: getDefaultSettings() };
           }
           var parsed = JSON.parse(raw);
+          var houses = Array.isArray(parsed.houses) && parsed.houses.length === 12
+            ? parsed.houses.map(normalizeHouse)
+            : getDefaultHouses();
           return {
-            houses: Array.isArray(parsed.houses) && parsed.houses.length === 12 ? parsed.houses : getDefaultHouses(),
+            houses: houses,
             items: Array.isArray(parsed.items) ? parsed.items : getDefaultItems(),
             settings: Object.assign({}, getDefaultSettings(), parsed.settings || {})
           };
@@ -1742,9 +1833,6 @@
         document.getElementById('headerSwatchDot').style.background = state.settings.activeSwatch;
       }
 
-      /* =======================================================================
-         DUE-DATE URGENCY TIERS & COLOR-CODED FLAGS
-         ======================================================================= */
       function getDueClassification(item) {
         if (!item.date) {
           return { tier: 4, label: 'Flexible Date', cls: 'urgency-calm', dotType: null };
@@ -1758,12 +1846,8 @@
         var target = new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0);
         var diffDays = Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 
-        if (diffDays < 0) {
-          return { tier: 1, label: 'Overdue', cls: 'urgency-overdue', dotType: 'red' };
-        }
-        if (diffDays === 0) {
-          return { tier: 1, label: 'Due Today', cls: 'urgency-overdue', dotType: 'red' };
-        }
+        if (diffDays < 0) return { tier: 1, label: 'Overdue', cls: 'urgency-overdue', dotType: 'red' };
+        if (diffDays === 0) return { tier: 1, label: 'Due Today', cls: 'urgency-overdue', dotType: 'red' };
         if (diffDays <= 2) {
           return { tier: 2, label: diffDays === 1 ? 'Due Tomorrow • 48h' : 'Coming Up • 48h', cls: 'urgency-soon', dotType: 'amber' };
         }
@@ -1790,9 +1874,6 @@
         return label;
       }
 
-      /* =======================================================================
-         1-TAP IPHONE CALENDAR REMINDER (.ICS WITH VALARM)
-         ======================================================================= */
       function buildIcsEventBlock(item) {
         var house = state.houses.find(function (h) { return h.id === item.houseId; });
         var houseLabel = house ? house.name + ' (' + house.region + ')' : 'Program Specialist';
@@ -1805,14 +1886,8 @@
         function toIcsUtc(dt) {
           var pad = function (n) { return String(n).padStart(2, '0'); };
           return (
-            dt.getUTCFullYear() +
-            pad(dt.getUTCMonth() + 1) +
-            pad(dt.getUTCDate()) +
-            'T' +
-            pad(dt.getUTCHours()) +
-            pad(dt.getUTCMinutes()) +
-            pad(dt.getUTCSeconds()) +
-            'Z'
+            dt.getUTCFullYear() + pad(dt.getUTCMonth() + 1) + pad(dt.getUTCDate()) +
+            'T' + pad(dt.getUTCHours()) + pad(dt.getUTCMinutes()) + pad(dt.getUTCSeconds()) + 'Z'
           );
         }
 
@@ -1825,24 +1900,11 @@
         var desc = escIcs((item.notes ? item.notes + ' | ' : '') + 'Category: ' + item.category + ' | Region: ' + houseLabel);
 
         return [
-          'BEGIN:VEVENT',
-          'UID:' + uid,
-          'DTSTAMP:' + toIcsUtc(new Date()),
-          'DTSTART:' + toIcsUtc(start),
-          'DTEND:' + toIcsUtc(end),
-          'SUMMARY:' + summary,
-          'DESCRIPTION:' + desc,
-          'LOCATION:' + escIcs(houseLabel),
-          'BEGIN:VALARM',
-          'TRIGGER:-P1D',
-          'ACTION:DISPLAY',
-          'DESCRIPTION:Tomorrow: ' + summary,
-          'END:VALARM',
-          'BEGIN:VALARM',
-          'TRIGGER:-PT2H',
-          'ACTION:DISPLAY',
-          'DESCRIPTION:In 2 hours: ' + summary,
-          'END:VALARM',
+          'BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + toIcsUtc(new Date()),
+          'DTSTART:' + toIcsUtc(start), 'DTEND:' + toIcsUtc(end),
+          'SUMMARY:' + summary, 'DESCRIPTION:' + desc, 'LOCATION:' + escIcs(houseLabel),
+          'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:Tomorrow: ' + summary, 'END:VALARM',
+          'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:In 2 hours: ' + summary, 'END:VALARM',
           'END:VEVENT'
         ].join('\r\n');
       }
@@ -1853,13 +1915,9 @@
           return;
         }
         var content = [
-          'BEGIN:VCALENDAR',
-          'VERSION:2.0',
-          'PRODID:-//Program Specialist House Bubbles//EN',
-          'CALSCALE:GREGORIAN',
-          'METHOD:PUBLISH',
-          itemsList.map(buildIcsEventBlock).join('\r\n'),
-          'END:VCALENDAR'
+          'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Program Specialist House Bubbles//EN',
+          'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+          itemsList.map(buildIcsEventBlock).join('\r\n'), 'END:VCALENDAR'
         ].join('\r\n');
 
         var blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
@@ -1874,9 +1932,6 @@
         showToast('Calendar alert downloaded! Tap "Add to Calendar" on your iPhone for lock-screen reminders.');
       }
 
-      /* =======================================================================
-         TOAST WITH UNDO SUPPORT
-         ======================================================================= */
       function showToast(message, isWarn, enableUndo) {
         var banner = document.getElementById('toastBanner');
         var textEl = document.getElementById('toastText');
@@ -1891,14 +1946,10 @@
         document.getElementById('toastBanner').classList.remove('is-visible');
       }
 
-      /* =======================================================================
-         TASK COMPLETION + COLOR-IN + AUTO-RESETTING RECURRING DUTIES
-         ======================================================================= */
       function toggleCompleteTask(itemId) {
         var idx = state.items.findIndex(function (x) { return x.id === itemId; });
         if (idx === -1) return;
 
-        // Save snapshot for Undo
         state.lastUndoSnapshot = JSON.stringify(state.items);
 
         var item = state.items[idx];
@@ -1906,14 +1957,12 @@
         item.completed = !wasDone;
 
         if (item.completed) {
-          if (!item.fillColor) {
-            item.fillColor = state.settings.activeSwatch;
-          }
+          if (!item.fillColor) item.fillColor = state.settings.activeSwatch;
           var phrase = ENCOURAGEMENTS[Math.floor(Math.random() * ENCOURAGEMENTS.length)];
 
           if (item.recurrence && item.recurrence !== 'None') {
             var nextDate = addCadenceToDate(item.date, item.recurrence);
-            var nextCycleItem = {
+            state.items.unshift({
               id: 'rec-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
               houseId: item.houseId,
               title: item.title,
@@ -1924,8 +1973,7 @@
               notes: item.notes || '',
               completed: false,
               fillColor: state.settings.activeSwatch
-            };
-            state.items.unshift(nextCycleItem);
+            });
             showToast(phrase + ' Next ' + item.recurrence.toLowerCase() + ' cycle queued for ' + nextDate + '.', false, true);
           } else {
             showToast(phrase, false, true);
@@ -1936,9 +1984,6 @@
         renderAll();
       }
 
-      /* =======================================================================
-         RENDER FUNCTIONS
-         ======================================================================= */
       function renderSummaryCounts() {
         var totalConsumers = state.houses.reduce(function (s, h) { return s + (Number(h.consumers) || 0); }, 0);
         var lehighConsumers = state.houses
@@ -1980,36 +2025,33 @@
           return;
         }
 
-        body.innerHTML = top3
-          .map(function (entry) {
-            var it = entry.item;
-            var urg = entry.urg;
-            var house = state.houses.find(function (h) { return h.id === it.houseId; });
-            var houseName = house ? house.name + ' (' + house.region + ')' : 'General';
-
-            return (
-              '<div class="priority-card">' +
-                '<div>' +
-                  '<div class="priority-top">' +
-                    '<span class="urgency-pill ' + urg.cls + '">' + escapeHtml(urg.label) + '</span>' +
-                    '<span class="house-tag">' + escapeHtml(houseName) + '</span>' +
-                  '</div>' +
-                  '<h3 class="priority-item-title" data-jump-house="' + escapeHtml(it.houseId) + '" style="margin-top:7px;">' +
-                    escapeHtml(it.title) +
-                  '</h3>' +
-                  '<div class="priority-meta" style="margin-top:3px;">' +
-                    escapeHtml(formatFriendlyDateTime(it)) + (it.recurrence && it.recurrence !== 'None' ? ' • Repeats ' + escapeHtml(it.recurrence) : '') +
-                  '</div>' +
+        body.innerHTML = top3.map(function (entry) {
+          var it = entry.item;
+          var urg = entry.urg;
+          var house = state.houses.find(function (h) { return h.id === it.houseId; });
+          var houseName = house ? house.name + ' (' + house.region + ')' : 'General';
+          return (
+            '<div class="priority-card">' +
+              '<div>' +
+                '<div class="priority-top">' +
+                  '<span class="urgency-pill ' + urg.cls + '">' + escapeHtml(urg.label) + '</span>' +
+                  '<span class="house-tag">' + escapeHtml(houseName) + '</span>' +
                 '</div>' +
-                '<div class="priority-actions">' +
-                  '<button type="button" class="btn-mini" data-complete-id="' + escapeHtml(it.id) + '" style="background:var(--bg-sage);color:var(--accent-sage);">✓ Done &amp; Color</button>' +
-                  '<button type="button" class="btn-mini" data-ics-id="' + escapeHtml(it.id) + '">🔔 Alert</button>' +
-                  '<button type="button" class="btn-mini" data-jump-house="' + escapeHtml(it.houseId) + '">Open House</button>' +
+                '<h3 class="priority-item-title" data-jump-house="' + escapeHtml(it.houseId) + '" style="margin-top:7px;">' +
+                  escapeHtml(it.title) +
+                '</h3>' +
+                '<div class="priority-meta" style="margin-top:3px;">' +
+                  escapeHtml(formatFriendlyDateTime(it)) + (it.recurrence && it.recurrence !== 'None' ? ' • Repeats ' + escapeHtml(it.recurrence) : '') +
                 '</div>' +
-              '</div>'
-            );
-          })
-          .join('');
+              '</div>' +
+              '<div class="priority-actions">' +
+                '<button type="button" class="btn-mini" data-complete-id="' + escapeHtml(it.id) + '" style="background:var(--bg-sage);color:var(--accent-sage);">✓ Done &amp; Color</button>' +
+                '<button type="button" class="btn-mini" data-ics-id="' + escapeHtml(it.id) + '">🔔 Alert</button>' +
+                '<button type="button" class="btn-mini" data-jump-house="' + escapeHtml(it.houseId) + '">Open House</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
       }
 
       function renderHouseBubbles() {
@@ -2069,13 +2111,27 @@
 
         document.getElementById('lehighBubblesGrid').innerHTML = state.houses
           .filter(function (h) { return h.region === 'Lehigh'; })
-          .map(buildBubble)
-          .join('');
+          .map(buildBubble).join('');
 
         document.getElementById('kutztownBubblesGrid').innerHTML = state.houses
           .filter(function (h) { return h.region === 'Kutztown'; })
-          .map(buildBubble)
-          .join('');
+          .map(buildBubble).join('');
+      }
+
+      function renderDrawerConsumers(house) {
+        var listEl = document.getElementById('drawerConsumersList');
+        if (!house.consumerList.length) {
+          listEl.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">No consumers added yet. Add one below.</span>';
+          return;
+        }
+        listEl.innerHTML = house.consumerList.map(function (c, idx) {
+          return (
+            '<div class="consumer-chip">' +
+              '<input type="text" data-drawer-consumer-idx="' + idx + '" value="' + escapeHtml(c) + '" aria-label="Edit consumer" />' +
+              '<button type="button" class="consumer-chip-del" data-drawer-del-consumer="' + idx + '" aria-label="Remove consumer">×</button>' +
+            '</div>'
+          );
+        }).join('');
       }
 
       function renderHouseDrawer() {
@@ -2087,24 +2143,21 @@
         document.getElementById('drawerConsumerPill').textContent =
           house.consumers + (house.consumers === 1 ? ' Consumer' : ' Consumers');
         document.getElementById('drawerHouseNameInput').value = house.name;
-        document.getElementById('drawerInitialsText').textContent = house.initials
-          ? 'Consumers: ' + house.initials + ' (tap house name above to rename)'
-          : 'Tap house name above to customize';
+
+        renderDrawerConsumers(house);
 
         var cats = ['All', 'Appointments', 'Inspections', 'Meetings', 'Paperwork / Deadlines'];
         var allHouseItems = state.items.filter(function (i) { return i.houseId === house.id; });
 
-        document.getElementById('drawerCategoryPills').innerHTML = cats
-          .map(function (c) {
-            var count = c === 'All' ? allHouseItems.length : allHouseItems.filter(function (i) { return i.category === c; }).length;
-            var active = state.drawerCategory === c;
-            return (
-              '<button type="button" data-dcat="' + escapeHtml(c) + '" class="btn ' + (active ? 'btn-plum' : 'btn-soft-plum') + '" style="min-height:38px;padding:6px 12px;font-size:12px;">' +
-                escapeHtml(c) + ' (' + count + ')' +
-              '</button>'
-            );
-          })
-          .join('');
+        document.getElementById('drawerCategoryPills').innerHTML = cats.map(function (c) {
+          var count = c === 'All' ? allHouseItems.length : allHouseItems.filter(function (i) { return i.category === c; }).length;
+          var active = state.drawerCategory === c;
+          return (
+            '<button type="button" data-dcat="' + escapeHtml(c) + '" class="btn ' + (active ? 'btn-plum' : 'btn-soft-plum') + '" style="min-height:38px;padding:6px 12px;font-size:12px;">' +
+              escapeHtml(c) + ' (' + count + ')' +
+            '</button>'
+          );
+        }).join('');
 
         var filtered = allHouseItems
           .filter(function (i) { return state.drawerCategory === 'All' || i.category === state.drawerCategory; })
@@ -2126,53 +2179,49 @@
           return;
         }
 
-        listEl.innerHTML = filtered
-          .map(function (it) {
-            var urg = getDueClassification(it);
-            var bgStyle = it.completed ? 'background:' + escapeHtml(it.fillColor || state.settings.activeSwatch) + ';' : '';
-            var swatches = state.settings.customSwatches;
+        listEl.innerHTML = filtered.map(function (it) {
+          var urg = getDueClassification(it);
+          var bgStyle = it.completed ? 'background:' + escapeHtml(it.fillColor || state.settings.activeSwatch) + ';' : '';
+          var swatches = state.settings.customSwatches;
 
-            return (
-              '<div class="task-card" style="' + bgStyle + '">' +
-                '<div>' +
-                  '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">' +
-                    '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
-                      (!it.completed ? '<span class="urgency-pill ' + urg.cls + '">' + escapeHtml(urg.label) + '</span>' : '<span class="urgency-pill urgency-calm">Colored In ✓</span>') +
-                      '<span class="house-tag">' + escapeHtml(it.category) + '</span>' +
-                      (it.recurrence && it.recurrence !== 'None' ? '<span class="house-tag" style="background:var(--bg-sage);color:var(--accent-sage);">↻ ' + escapeHtml(it.recurrence) + '</span>' : '') +
-                    '</div>' +
-                    '<span style="font-size:12px;font-weight:600;color:var(--text-muted);">' + escapeHtml(formatFriendlyDateTime(it)) + '</span>' +
+          return (
+            '<div class="task-card" style="' + bgStyle + '">' +
+              '<div>' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">' +
+                  '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                    (!it.completed ? '<span class="urgency-pill ' + urg.cls + '">' + escapeHtml(urg.label) + '</span>' : '<span class="urgency-pill urgency-calm">Colored In ✓</span>') +
+                    '<span class="house-tag">' + escapeHtml(it.category) + '</span>' +
+                    (it.recurrence && it.recurrence !== 'None' ? '<span class="house-tag" style="background:var(--bg-sage);color:var(--accent-sage);">↻ ' + escapeHtml(it.recurrence) + '</span>' : '') +
                   '</div>' +
-                  '<h4 class="task-title ' + (it.completed ? 'is-done' : '') + '">' + escapeHtml(it.title) + '</h4>' +
+                  '<span style="font-size:12px;font-weight:600;color:var(--text-muted);">' + escapeHtml(formatFriendlyDateTime(it)) + '</span>' +
                 '</div>' +
-                (it.notes ? '<p class="task-notes">' + escapeHtml(it.notes) + '</p>' : '') +
-                (it.completed
-                  ? '<div class="swatch-bar">' +
-                      '<span style="font-size:12px;font-weight:700;">Color in block:</span>' +
-                      '<div class="swatch-row">' +
-                        swatches
-                          .map(function (hex) {
-                            return (
-                              '<button type="button" class="swatch-btn ' + (it.fillColor === hex ? 'is-selected' : '') + '" data-recolor-id="' + escapeHtml(it.id) + '" data-hex="' + escapeHtml(hex) + '" style="background:' + escapeHtml(hex) + ';" title="Color with ' + escapeHtml(hex) + '"></button>'
-                            );
-                          })
-                          .join('') +
-                      '</div>' +
-                    '</div>'
+                '<h4 class="task-title ' + (it.completed ? 'is-done' : '') + '">' + escapeHtml(it.title) + '</h4>' +
+              '</div>' +
+              (it.notes ? '<p class="task-notes">' + escapeHtml(it.notes) + '</p>' : '') +
+              (it.completed
+                ? '<div class="swatch-bar">' +
+                    '<span style="font-size:12px;font-weight:700;">Color in block:</span>' +
+                    '<div class="swatch-row">' +
+                      swatches.map(function (hex) {
+                        return (
+                          '<button type="button" class="swatch-btn ' + (it.fillColor === hex ? 'is-selected' : '') + '" data-recolor-id="' + escapeHtml(it.id) + '" data-hex="' + escapeHtml(hex) + '" style="background:' + escapeHtml(hex) + ';" title="Color with ' + escapeHtml(hex) + '"></button>'
+                        );
+                      }).join('') +
+                    '</div>' +
+                  '</div>'
+                : '') +
+              '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                '<button type="button" class="btn ' + (it.completed ? '' : 'btn-sage') + '" data-complete-id="' + escapeHtml(it.id) + '" style="min-height:40px;padding:6px 12px;">' +
+                  (it.completed ? 'Reopen' : '✓ Done &amp; Color In') +
+                '</button>' +
+                (!it.completed
+                  ? '<button type="button" class="btn btn-soft-plum" data-ics-id="' + escapeHtml(it.id) + '" style="min-height:40px;padding:6px 12px;">🔔 Remind</button>'
                   : '') +
-                '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                  '<button type="button" class="btn ' + (it.completed ? '' : 'btn-sage') + '" data-complete-id="' + escapeHtml(it.id) + '" style="min-height:40px;padding:6px 12px;">' +
-                    (it.completed ? 'Reopen' : '✓ Done &amp; Color In') +
-                  '</button>' +
-                  (!it.completed
-                    ? '<button type="button" class="btn btn-soft-plum" data-ics-id="' + escapeHtml(it.id) + '" style="min-height:40px;padding:6px 12px;">🔔 Remind</button>'
-                    : '') +
-                  '<button type="button" class="btn btn-danger-soft" data-delete-id="' + escapeHtml(it.id) + '" style="margin-left:auto;min-height:40px;padding:6px 12px;">Delete</button>' +
-                '</div>' +
-              '</div>'
-            );
-          })
-          .join('');
+                '<button type="button" class="btn btn-danger-soft" data-delete-id="' + escapeHtml(it.id) + '" style="margin-left:auto;min-height:40px;padding:6px 12px;">Delete</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
       }
 
       function renderTemplatesGrid() {
@@ -2190,44 +2239,52 @@
 
       function renderRosterModal() {
         var total = state.houses.reduce(function (s, h) { return s + (Number(h.consumers) || 0); }, 0);
-        document.getElementById('rosterLiveTotalText').textContent = 'Total Consumers: ' + total + ' / 24 across 12 Houses';
+        document.getElementById('rosterLiveTotalText').textContent = 'Total Consumers: ' + total + ' across 12 Houses';
 
-        document.getElementById('rosterListContainer').innerHTML = state.houses
-          .map(function (h) {
+        document.getElementById('rosterListContainer').innerHTML = state.houses.map(function (h) {
+          var chips = h.consumerList.map(function (c, idx) {
             return (
-              '<div class="roster-row">' +
-                '<span class="house-tag roster-region-tag" style="text-align:center;">' + escapeHtml(h.region) + '</span>' +
-                '<input type="text" class="input" data-roster-name="' + escapeHtml(h.id) + '" value="' + escapeHtml(h.name) + '" aria-label="House name" />' +
-                '<input type="number" min="0" max="24" class="input" data-roster-count="' + escapeHtml(h.id) + '" value="' + Number(h.consumers || 0) + '" aria-label="Consumer count" />' +
-                '<input type="text" class="input roster-initials" data-roster-initials="' + escapeHtml(h.id) + '" value="' + escapeHtml(h.initials || '') + '" placeholder="Consumer initials / ISP mo" />' +
+              '<div class="consumer-chip">' +
+                '<input type="text" data-r-house="' + escapeHtml(h.id) + '" data-r-cidx="' + idx + '" value="' + escapeHtml(c) + '" aria-label="Consumer name" />' +
+                '<button type="button" class="consumer-chip-del" data-r-del-house="' + escapeHtml(h.id) + '" data-r-del-idx="' + idx + '" aria-label="Remove consumer">×</button>' +
               '</div>'
             );
-          })
-          .join('');
+          }).join('');
+
+          return (
+            '<div class="roster-row">' +
+              '<div class="roster-row-top">' +
+                '<span class="house-tag" style="text-align:center;">' + escapeHtml(h.region) + '</span>' +
+                '<input type="text" class="input" data-roster-name="' + escapeHtml(h.id) + '" value="' + escapeHtml(h.name) + '" aria-label="House name" />' +
+              '</div>' +
+              '<div class="consumer-chips-list">' + (chips || '<span style="font-size:12px;color:var(--text-muted);">No consumers</span>') + '</div>' +
+              '<div class="consumer-add-row">' +
+                '<input type="text" class="input" style="min-height:36px;padding:5px 10px;font-size:12.5px;" data-r-new-input="' + escapeHtml(h.id) + '" placeholder="Add consumer to ' + escapeHtml(h.name) + '..." />' +
+                '<button type="button" class="btn btn-sage" style="min-height:36px;padding:5px 11px;font-size:12px;" data-r-add-btn="' + escapeHtml(h.id) + '">+ Add</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
       }
 
       function renderPaletteModal() {
         document.getElementById('paletteSelect').value = state.settings.paletteKey;
         var swatches = state.settings.customSwatches;
 
-        document.getElementById('activeSwatchesPreviewRow').innerHTML = swatches
-          .map(function (hex) {
-            return (
-              '<button type="button" class="swatch-btn ' + (state.settings.activeSwatch === hex ? 'is-selected' : '') + '" data-pick-default-hex="' + escapeHtml(hex) + '" style="background:' + escapeHtml(hex) + ';width:38px;height:38px;"></button>'
-            );
-          })
-          .join('');
+        document.getElementById('activeSwatchesPreviewRow').innerHTML = swatches.map(function (hex) {
+          return (
+            '<button type="button" class="swatch-btn ' + (state.settings.activeSwatch === hex ? 'is-selected' : '') + '" data-pick-default-hex="' + escapeHtml(hex) + '" style="background:' + escapeHtml(hex) + ';width:38px;height:38px;"></button>'
+          );
+        }).join('');
 
-        document.getElementById('customSwatchesEditors').innerHTML = swatches
-          .map(function (hex, idx) {
-            return (
-              '<label style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;cursor:pointer;">' +
-                '<input type="color" data-custom-slot="' + idx + '" value="' + escapeHtml(hex) + '" style="width:48px;height:48px;border:none;border-radius:14px;cursor:pointer;" />' +
-                '<span>Swatch ' + (idx + 1) + '</span>' +
-              '</label>'
-            );
-          })
-          .join('');
+        document.getElementById('customSwatchesEditors').innerHTML = swatches.map(function (hex, idx) {
+          return (
+            '<label style="display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;cursor:pointer;">' +
+              '<input type="color" data-custom-slot="' + idx + '" value="' + escapeHtml(hex) + '" style="width:48px;height:48px;border:none;border-radius:14px;cursor:pointer;" />' +
+              '<span>Swatch ' + (idx + 1) + '</span>' +
+            '</label>'
+          );
+        }).join('');
       }
 
       function openHouseDrawer(houseId) {
@@ -2235,6 +2292,7 @@
         state.drawerCategory = 'All';
         document.getElementById('drawerAddForm').style.display = 'none';
         document.getElementById('drawerTemplatesBox').style.display = 'none';
+        document.getElementById('drawerNewConsumerInput').value = '';
         renderHouseDrawer();
         document.getElementById('houseDrawerModal').classList.add('is-open');
       }
@@ -2370,13 +2428,11 @@
           }, { passive: false });
         }
 
-        // Priority Strip Collapse Toggle
         document.getElementById('priorityStripToggle').addEventListener('click', function () {
           state.stripCollapsed = !state.stripCollapsed;
           renderPriorityStrip();
         });
 
-        // Region Filter Pills
         document.getElementById('regionFilterPills').addEventListener('click', function (e) {
           var btn = e.target.closest('button[data-region]');
           if (!btn) return;
@@ -2387,23 +2443,13 @@
           renderHouseBubbles();
         });
 
-        // Open House Bubble
         document.querySelector('main').addEventListener('click', function (e) {
           var bubble = e.target.closest('button[data-open-house]');
-          if (bubble) {
-            openHouseDrawer(bubble.getAttribute('data-open-house'));
-            return;
-          }
+          if (bubble) { openHouseDrawer(bubble.getAttribute('data-open-house')); return; }
           var jump = e.target.closest('[data-jump-house]');
-          if (jump) {
-            openHouseDrawer(jump.getAttribute('data-jump-house'));
-            return;
-          }
+          if (jump) { openHouseDrawer(jump.getAttribute('data-jump-house')); return; }
           var compBtn = e.target.closest('button[data-complete-id]');
-          if (compBtn) {
-            toggleCompleteTask(compBtn.getAttribute('data-complete-id'));
-            return;
-          }
+          if (compBtn) { toggleCompleteTask(compBtn.getAttribute('data-complete-id')); return; }
           var icsBtn = e.target.closest('button[data-ics-id]');
           if (icsBtn) {
             var it = state.items.find(function (x) { return x.id === icsBtn.getAttribute('data-ics-id'); });
@@ -2411,13 +2457,11 @@
           }
         });
 
-        // Export All Upcoming Alerts (.ics)
         document.getElementById('exportAllIcsBtn').addEventListener('click', function () {
           var upcoming = state.items.filter(function (i) { return !i.completed; });
           downloadIcsForItems(upcoming, 'all-house-reminders-' + isoDateOffset(0) + '.ics');
         });
 
-        // Toast Undo & Dismiss
         document.getElementById('toastDismissBtn').addEventListener('click', hideToast);
         document.getElementById('toastUndoBtn').addEventListener('click', function () {
           if (!state.lastUndoSnapshot) return;
@@ -2443,6 +2487,53 @@
             h.name = val;
             saveState();
             renderAll();
+          }
+        });
+
+        // Inline Consumer Editing inside House Drawer
+        document.getElementById('drawerConsumersList').addEventListener('change', function (e) {
+          var idxAttr = e.target.getAttribute('data-drawer-consumer-idx');
+          if (idxAttr == null) return;
+          var h = state.houses.find(function (x) { return x.id === state.activeHouseId; });
+          if (!h) return;
+          var list = h.consumerList.slice();
+          list[Number(idxAttr)] = e.target.value.trim();
+          syncHouseConsumers(h, list);
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('drawerConsumersList').addEventListener('click', function (e) {
+          var delBtn = e.target.closest('button[data-drawer-del-consumer]');
+          if (!delBtn) return;
+          var h = state.houses.find(function (x) { return x.id === state.activeHouseId; });
+          if (!h) return;
+          var idx = Number(delBtn.getAttribute('data-drawer-del-consumer'));
+          var list = h.consumerList.slice();
+          list.splice(idx, 1);
+          syncHouseConsumers(h, list);
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('drawerAddConsumerBtn').addEventListener('click', function () {
+          var input = document.getElementById('drawerNewConsumerInput');
+          var val = input.value.trim();
+          if (!val) return;
+          var h = state.houses.find(function (x) { return x.id === state.activeHouseId; });
+          if (!h) return;
+          var list = h.consumerList.slice();
+          list.push(val);
+          syncHouseConsumers(h, list);
+          input.value = '';
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('drawerNewConsumerInput').addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('drawerAddConsumerBtn').click();
           }
         });
 
@@ -2528,10 +2619,7 @@
             return;
           }
           var comp = e.target.closest('button[data-complete-id]');
-          if (comp) {
-            toggleCompleteTask(comp.getAttribute('data-complete-id'));
-            return;
-          }
+          if (comp) { toggleCompleteTask(comp.getAttribute('data-complete-id')); return; }
           var ics = e.target.closest('button[data-ics-id]');
           if (ics) {
             var found = state.items.find(function (x) { return x.id === ics.getAttribute('data-ics-id'); });
@@ -2551,11 +2639,9 @@
         // Floating Quick-Add (+) FAB Modal
         document.getElementById('fabQuickAddBtn').addEventListener('click', function () {
           var sel = document.getElementById('fabHouseSelect');
-          sel.innerHTML = state.houses
-            .map(function (h) {
-              return '<option value="' + escapeHtml(h.id) + '">' + escapeHtml(h.name + ' (' + h.region + ')') + '</option>';
-            })
-            .join('');
+          sel.innerHTML = state.houses.map(function (h) {
+            return '<option value="' + escapeHtml(h.id) + '">' + escapeHtml(h.name + ' (' + h.region + ')') + '</option>';
+          }).join('');
           document.getElementById('fabDateInput').value = isoDateOffset(0);
           document.getElementById('fabModal').classList.add('is-open');
           document.getElementById('fabTitleInput').focus();
@@ -2622,7 +2708,7 @@
           parseAndLoadChatGptText(document.getElementById('chatGptPasteInput').value);
         });
 
-        // House Roster & Names Modal
+        // House Roster & Consumers Modal
         document.getElementById('openRosterModalBtn').addEventListener('click', function () {
           renderRosterModal();
           document.getElementById('rosterModal').classList.add('is-open');
@@ -2639,23 +2725,59 @@
             renderAll();
           }
         });
-        document.getElementById('rosterListContainer').addEventListener('input', function (e) {
+
+        document.getElementById('rosterListContainer').addEventListener('change', function (e) {
           var nameId = e.target.getAttribute('data-roster-name');
           if (nameId) {
             var h1 = state.houses.find(function (x) { return x.id === nameId; });
-            if (h1 && e.target.value.trim()) h1.name = e.target.value.trim();
+            if (h1 && e.target.value.trim()) {
+              h1.name = e.target.value.trim();
+              saveState();
+            }
+            return;
           }
-          var countId = e.target.getAttribute('data-roster-count');
-          if (countId) {
-            var h2 = state.houses.find(function (x) { return x.id === countId; });
-            if (h2) h2.consumers = Math.max(0, Math.min(24, Number(e.target.value) || 0));
-            var total = state.houses.reduce(function (s, h) { return s + (Number(h.consumers) || 0); }, 0);
-            document.getElementById('rosterLiveTotalText').textContent = 'Total Consumers: ' + total + ' / 24 across 12 Houses';
+          var rHouse = e.target.getAttribute('data-r-house');
+          var rIdx = e.target.getAttribute('data-r-cidx');
+          if (rHouse && rIdx != null) {
+            var h2 = state.houses.find(function (x) { return x.id === rHouse; });
+            if (h2) {
+              var list = h2.consumerList.slice();
+              list[Number(rIdx)] = e.target.value.trim();
+              syncHouseConsumers(h2, list);
+              saveState();
+              renderRosterModal();
+              renderAll();
+            }
           }
-          var initId = e.target.getAttribute('data-roster-initials');
-          if (initId) {
-            var h3 = state.houses.find(function (x) { return x.id === initId; });
-            if (h3) h3.initials = e.target.value;
+        });
+
+        document.getElementById('rosterListContainer').addEventListener('click', function (e) {
+          var delBtn = e.target.closest('button[data-r-del-house]');
+          if (delBtn) {
+            var h = state.houses.find(function (x) { return x.id === delBtn.getAttribute('data-r-del-house'); });
+            if (h) {
+              var list = h.consumerList.slice();
+              list.splice(Number(delBtn.getAttribute('data-r-del-idx')), 1);
+              syncHouseConsumers(h, list);
+              saveState();
+              renderRosterModal();
+              renderAll();
+            }
+            return;
+          }
+          var addBtn = e.target.closest('button[data-r-add-btn]');
+          if (addBtn) {
+            var hId = addBtn.getAttribute('data-r-add-btn');
+            var h2 = state.houses.find(function (x) { return x.id === hId; });
+            var inp = document.querySelector('input[data-r-new-input="' + hId + '"]');
+            if (h2 && inp && inp.value.trim()) {
+              var list2 = h2.consumerList.slice();
+              list2.push(inp.value.trim());
+              syncHouseConsumers(h2, list2);
+              saveState();
+              renderRosterModal();
+              renderAll();
+            }
           }
         });
 
